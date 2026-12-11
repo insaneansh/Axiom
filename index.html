@@ -712,6 +712,24 @@
             margin-bottom: 14px;
         }
 
+        .lb-status {
+            margin: -5px 0 10px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-align: right;
+        }
+
+        .lb-status.is-online {
+            color: var(--success);
+        }
+
+        .lb-status.is-error {
+            color: var(--warning);
+        }
+
         .lb-tab {
             padding: 8px 6px;
             border: none;
@@ -1170,8 +1188,8 @@
                 </div>
             </section>
 
-            <!-- RIGHT: BOT-FREE CUMULATIVE LEADERBOARDS -->
-            <aside class="panel-card" aria-label="Cumulative Leaderboards">
+            <!-- RIGHT: SHARED CUMULATIVE LEADERBOARDS -->
+            <aside class="panel-card" aria-label="Shared cumulative leaderboards">
                 <div class="section-label">
                     <span>Cumulative Standings</span>
                     <span id="periodKeyLabel">TODAY</span>
@@ -1182,6 +1200,7 @@
                     <button type="button" class="lb-tab" data-period="weekly" role="tab" aria-selected="false">Weekly</button>
                     <button type="button" class="lb-tab" data-period="monthly" role="tab" aria-selected="false">Monthly</button>
                 </div>
+                <div class="lb-status" id="lbStatus" aria-live="polite">LOCAL ONLY</div>
 
                 <div class="lb-header-row">
                     <span>#</span>
@@ -1291,9 +1310,19 @@
                     profile: "axiom_profile_v1",
                     claimed: "axiom_claimed_names_v1",
                     leaderboard: "axiom_leaderboard_v1",
+                    firebaseAuth: "axiom_firebase_auth_v1",
                     theme: "axiom_theme_v1",
                     sfx: "axiom_sfx_v1"
                 };
+
+                // Fill these from Firebase project settings to enable cross-player standings.
+                var FIREBASE_CONFIG = {
+                    apiKey: "",
+                    databaseURL: ""
+                };
+                var firebaseAuth = null;
+                var isLeaderboardSyncing = false;
+                var leaderboardSyncRequested = false;
 
                 /* ------------------------------------------------------------------
                    2. DIFFICULTY CONFIG & SCORING HELPERS (2-DECIMAL PRECISION)
@@ -1439,7 +1468,7 @@
                 }
 
                 /* ------------------------------------------------------------------
-                   5. BOT-FREE CUMULATIVE LEADERBOARD ENGINE
+                   5. CUMULATIVE LEADERBOARD ENGINE
                    ------------------------------------------------------------------ */
                 function loadLeaderboard() {
                     var keys = getPeriodKeys();
@@ -1471,6 +1500,266 @@
                     safeStorage.set(KEYS.leaderboard, JSON.stringify(lbStore));
                 }
 
+                function setLeaderboardStatus(message, state) {
+                    dom.lbStatus.textContent = message;
+                    dom.lbStatus.classList.toggle("is-online", state === "online");
+                    dom.lbStatus.classList.toggle("is-error", state === "error");
+                }
+
+                function firebaseRequest(url, options) {
+                    return fetch(url, options).then(function (response) {
+                        return response.text().then(function (body) {
+                            var result = body ? JSON.parse(body) : null;
+                            if (!response.ok) {
+                                var message = result && result.error && result.error.message;
+                                throw new Error(message || "Firebase request failed (" + response.status + ").");
+                            }
+                            return result;
+                        });
+                    });
+                }
+
+                function validFirebaseConfig() {
+                    return typeof FIREBASE_CONFIG.apiKey === "string" &&
+                        FIREBASE_CONFIG.apiKey.trim() !== "" &&
+                        typeof FIREBASE_CONFIG.databaseURL === "string" &&
+                        /^https:\/\/[^/]+/.test(FIREBASE_CONFIG.databaseURL.trim());
+                }
+
+                function saveFirebaseAuth(auth) {
+                    firebaseAuth = auth;
+                    safeStorage.set(KEYS.firebaseAuth, JSON.stringify(auth));
+                }
+
+                function refreshFirebaseAuth(saved) {
+                    var body = "grant_type=refresh_token&refresh_token=" + encodeURIComponent(saved.refreshToken);
+                    return firebaseRequest(
+                        "https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey),
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                            body: body
+                        }
+                    ).then(function (result) {
+                        var auth = {
+                            localId: saved.localId,
+                            idToken: result.id_token,
+                            refreshToken: result.refresh_token,
+                            expiresAt: Date.now() + (Number(result.expires_in) || 3600) * 1000
+                        };
+                        saveFirebaseAuth(auth);
+                        return auth;
+                    });
+                }
+
+                function createFirebaseAnonymousUser() {
+                    return firebaseRequest(
+                        "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey),
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ returnSecureToken: true })
+                        }
+                    ).then(function (result) {
+                        var auth = {
+                            localId: result.localId,
+                            idToken: result.idToken,
+                            refreshToken: result.refreshToken,
+                            expiresAt: Date.now() + (Number(result.expiresIn) || 3600) * 1000
+                        };
+                        saveFirebaseAuth(auth);
+                        return auth;
+                    });
+                }
+
+                function getFirebaseAuth() {
+                    if (!validFirebaseConfig()) {
+                        setLeaderboardStatus("LOCAL ONLY · FIREBASE NOT CONFIGURED", "");
+                        return Promise.resolve(null);
+                    }
+
+                    var saved = null;
+                    var raw = safeStorage.get(KEYS.firebaseAuth);
+                    if (raw) {
+                        try {
+                            saved = JSON.parse(raw);
+                        } catch (e) {
+                            saved = null;
+                        }
+                    }
+
+                    if (saved && saved.localId && saved.idToken && saved.refreshToken &&
+                        saved.expiresAt > Date.now() + 60000) {
+                        firebaseAuth = saved;
+                        return Promise.resolve(saved);
+                    }
+                    if (saved && saved.localId && saved.refreshToken) {
+                        return refreshFirebaseAuth(saved).catch(function (error) {
+                            if (/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN/.test(error.message)) {
+                                return createFirebaseAnonymousUser();
+                            }
+                            throw error;
+                        });
+                    }
+                    return createFirebaseAnonymousUser();
+                }
+
+                function firebasePeriodUrl(period, periodKey, userId, token) {
+                    var base = FIREBASE_CONFIG.databaseURL.trim().replace(/\/+$/, "");
+                    var path = "leaderboards/" + encodeURIComponent(period + "_" + periodKey);
+                    if (userId) path += "/" + encodeURIComponent(userId);
+                    return base + "/" + path + ".json?auth=" + encodeURIComponent(token);
+                }
+
+                function isValidLeaderboardEntry(entry, userId) {
+                    return entry && typeof entry === "object" &&
+                        entry.userId === userId &&
+                        typeof entry.name === "string" && entry.name.length <= 16 &&
+                        Number.isFinite(Number(entry.wins)) && Number(entry.wins) >= 0 &&
+                        Number.isFinite(Number(entry.points)) && Number(entry.points) >= 0;
+                }
+
+                function migrateLocalPlayer(oldUserId, newUserId) {
+                    if (!oldUserId || oldUserId === newUserId) return;
+                    var periods = ["daily", "weekly", "monthly"];
+                    for (var i = 0; i < periods.length; i++) {
+                        var bucket = lbStore[periods[i]];
+                        var oldEntry = bucket && bucket[oldUserId];
+                        if (!oldEntry) continue;
+                        var currentEntry = bucket[newUserId];
+                        if (!currentEntry || Number(oldEntry.wins) > Number(currentEntry.wins) ||
+                            (Number(oldEntry.wins) === Number(currentEntry.wins) &&
+                                Number(oldEntry.points) > Number(currentEntry.points))) {
+                            bucket[newUserId] = {
+                                userId: newUserId,
+                                name: getDisplayName(),
+                                wins: Number(oldEntry.wins) || 0,
+                                points: roundTwo(oldEntry.points)
+                            };
+                        }
+                        delete bucket[oldUserId];
+                    }
+                    for (var name in claimedNames) {
+                        if (Object.prototype.hasOwnProperty.call(claimedNames, name) &&
+                            claimedNames[name] === oldUserId) {
+                            claimedNames[name] = newUserId;
+                        }
+                    }
+                    saveClaimedNames();
+                    saveLeaderboard();
+                }
+
+                function useFirebaseAuth(auth) {
+                    var previousUserId = profile.userId;
+                    firebaseAuth = auth;
+                    if (previousUserId !== auth.localId) {
+                        profile.userId = auth.localId;
+                        saveProfile();
+                        migrateLocalPlayer(previousUserId, profile.userId);
+                    }
+                }
+
+                function refreshSharedLeaderboard() {
+                    if (!firebaseAuth) return Promise.resolve();
+                    if (isLeaderboardSyncing) {
+                        leaderboardSyncRequested = true;
+                        return Promise.resolve();
+                    }
+                    isLeaderboardSyncing = true;
+                    setLeaderboardStatus("SYNCING…", "");
+                    var keys = getPeriodKeys();
+                    var periods = ["daily", "weekly", "monthly"];
+                    var pendingWrites = [];
+                    var requests = periods.map(function (period) {
+                        var periodKey = keys[period];
+                        return firebaseRequest(firebasePeriodUrl(period, periodKey, "", firebaseAuth.idToken))
+                            .then(function (remoteBucket) {
+                                var merged = {};
+                                if (remoteBucket && typeof remoteBucket === "object") {
+                                    for (var userId in remoteBucket) {
+                                        if (Object.prototype.hasOwnProperty.call(remoteBucket, userId) &&
+                                            isValidLeaderboardEntry(remoteBucket[userId], userId)) {
+                                            merged[userId] = remoteBucket[userId];
+                                        }
+                                    }
+                                }
+                                var localBucket = lbStore[period] || {};
+                                var localEntry = localBucket[profile.userId];
+                                var remoteEntry = merged[profile.userId];
+                                if (localEntry && (!remoteEntry ||
+                                    Number(localEntry.wins) > Number(remoteEntry.wins) ||
+                                    (Number(localEntry.wins) === Number(remoteEntry.wins) &&
+                                        (Number(localEntry.points) > Number(remoteEntry.points) ||
+                                            localEntry.name !== remoteEntry.name)))) {
+                                    merged[profile.userId] = localEntry;
+                                    pendingWrites.push({
+                                        period: period,
+                                        periodKey: periodKey,
+                                        entry: localEntry
+                                    });
+                                } else if (remoteEntry) {
+                                    merged[profile.userId] = remoteEntry;
+                                }
+                                lbStore[period] = merged;
+                            });
+                    });
+
+                    return Promise.all(requests).then(function () {
+                        saveLeaderboard();
+                        renderLeaderboard();
+                        return Promise.all(pendingWrites.map(function (write) {
+                            return firebaseRequest(
+                                firebasePeriodUrl(write.period, write.periodKey, profile.userId, firebaseAuth.idToken),
+                                {
+                                    method: "PUT",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify(write.entry)
+                                }
+                            );
+                        }));
+                    }).then(function () {
+                        setLeaderboardStatus("SHARED · ONLINE", "online");
+                    }).catch(function (error) {
+                        setLeaderboardStatus("SYNC ISSUE · USING SAVED SCORES", "error");
+                        if (window.console && console.error) {
+                            console.error("AXIOM leaderboard sync failed:", error);
+                        }
+                    }).then(function () {
+                        isLeaderboardSyncing = false;
+                        if (leaderboardSyncRequested) {
+                            leaderboardSyncRequested = false;
+                            scheduleSharedLeaderboardSync();
+                        }
+                    });
+                }
+
+                function scheduleSharedLeaderboardSync() {
+                    getFirebaseAuth().then(function (auth) {
+                        if (!auth) return;
+                        useFirebaseAuth(auth);
+                        return refreshSharedLeaderboard();
+                    }).catch(function (error) {
+                        setLeaderboardStatus("SYNC ISSUE · USING SAVED SCORES", "error");
+                        if (window.console && console.error) {
+                            console.error("AXIOM leaderboard sync failed:", error);
+                        }
+                    });
+                }
+
+                function initializeSharedLeaderboard() {
+                    getFirebaseAuth().then(function (auth) {
+                        if (!auth) return;
+                        useFirebaseAuth(auth);
+                        refreshSharedLeaderboard();
+                        window.setInterval(scheduleSharedLeaderboardSync, 30000);
+                    }).catch(function (error) {
+                        setLeaderboardStatus("SYNC ISSUE · USING SAVED SCORES", "error");
+                        if (window.console && console.error) {
+                            console.error("AXIOM leaderboard authentication failed:", error);
+                        }
+                    });
+                }
+
                 function ensureFreshPeriods() {
                     var keys = getPeriodKeys();
                     var changed = false;
@@ -1489,7 +1778,10 @@
                         lbStore.monthly = {};
                         changed = true;
                     }
-                    if (changed) saveLeaderboard();
+                    if (changed) {
+                        saveLeaderboard();
+                        if (firebaseAuth) scheduleSharedLeaderboardSync();
+                    }
                 }
 
                 function getDisplayName() {
@@ -1536,6 +1828,7 @@
                     }
 
                     saveLeaderboard();
+                    if (firebaseAuth) scheduleSharedLeaderboardSync();
                     return totals;
                 }
 
@@ -1639,6 +1932,7 @@
                     historyStrip: document.getElementById("historyStrip"),
                     periodKeyLabel: document.getElementById("periodKeyLabel"),
                     lbTabs: document.querySelectorAll(".lb-tab"),
+                    lbStatus: document.getElementById("lbStatus"),
                     lbList: document.getElementById("lbList"),
                     yourPeriodLabel: document.getElementById("yourPeriodLabel"),
                     yourPeriodPts: document.getElementById("yourPeriodPts"),
@@ -1896,7 +2190,7 @@
                 }
 
                 /* ------------------------------------------------------------------
-                   11. LEADERBOARD RENDERING (BOT-FREE, 2-DECIMAL PRECISION)
+                   11. LEADERBOARD RENDERING (2-DECIMAL PRECISION)
                    ------------------------------------------------------------------ */
                 function escapeHtml(str) {
                     return String(str)
@@ -2222,6 +2516,7 @@
                 updatePlayerBadge();
                 startNewRound(false);
                 renderLeaderboard();
+                initializeSharedLeaderboard();
 
                 if (!profile.hasOnboarded) {
                     openLoginModal();

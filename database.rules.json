@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "leaderboards": {
+      "$period": {
+        ".read": true,
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['userId', 'name', 'wins', 'points']) && newData.child('userId').val() === $uid && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('wins').isNumber() && newData.child('wins').val() >= 0 && newData.child('wins').val() <= 1000000 && newData.child('points').isNumber() && newData.child('points').val() >= 0 && newData.child('points').val() <= 1000000"
+        }
+      }
+    }
+  }
+}
