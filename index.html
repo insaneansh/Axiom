@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXIOM — Precision Number Arcade</title>
+    <!-- Inline SVG Favicon matching the AXIOM triangle-in-circle number-line logo -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='27' fill='none' stroke='%237c3aed' stroke-width='3.5' stroke-dasharray='4 4'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpolygon points='32,14 48,43 16,43' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <style>
+        /* ==========================================================================
+           1. THEME VARIABLES (DARK MODE DEFAULT & LIGHT MODE)
+           ========================================================================== */
+        :root {
+            --bg-page: #090714;
+            --bg-gradient: radial-gradient(circle at 18% 12%, rgba(124, 58, 237, 0.22), transparent 44%),
+                           radial-gradient(circle at 84% 85%, rgba(56, 189, 248, 0.16), transparent 48%),
+                           #090714;
+            --bg-card: #120f24;
+            --bg-card-elevated: #191532;
+            --bg-input: #0c0a1a;
+            --bg-pill: #17132e;
+            --bg-row-hover: rgba(124, 58, 237, 0.14);
+            --bg-row-me: linear-gradient(90deg, rgba(124, 58, 237, 0.26), rgba(56, 189, 248, 0.16));
+            --border-subtle: rgba(167, 139, 250, 0.18);
+            --border-strong: rgba(124, 58, 237, 0.45);
+            --text-primary: #f5f3ff;
+            --text-secondary: #c4b5fd;
+            --text-muted: #8b82b8;
+            --accent-primary: #7c3aed;
+            --accent-secondary: #38bdf8;
+            --accent-glow: rgba(124, 58, 237, 0.42);
+            --cyan-glow: rgba(56, 189, 248, 0.35);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #f43f5e;
+            --shadow-card: 0 18px 42px -12px rgba(3, 2, 10, 0.78), 0 0 0 1px var(--border-subtle);
+            --modal-backdrop: rgba(5, 4, 14, 0.82);
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        html.light-mode,
+        body.light-mode {
+            --bg-page: #eeedf3;
+            --bg-gradient: radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.10), transparent 45%),
+                           radial-gradient(circle at 85% 88%, rgba(59, 130, 246, 0.09), transparent 48%),
+                           #eeedf3;
+            --bg-card: #ffffff;
+            --bg-card-elevated: #f6f5fb;
+            --bg-input: #f2f1f8;
+            --bg-pill: #ebe9f5;
+            --bg-row-hover: rgba(109, 40, 217, 0.08);
+            --bg-row-me: linear-gradient(90deg, rgba(109, 40, 217, 0.14), rgba(37, 99, 235, 0.10));
+            --border-subtle: rgba(109, 40, 217, 0.16);
+            --border-strong: rgba(109, 40, 217, 0.38);
+            --text-primary: #18142c;
+            --text-secondary: #4c3f7a;
+            --text-muted: #6f6694;
+            --accent-primary: #6d28d9;
+            --accent-secondary: #0284c7;
+            --accent-glow: rgba(109, 40, 217, 0.24);
+            --cyan-glow: rgba(2, 132, 199, 0.22);
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #e11d48;
+            --shadow-card: 0 14px 34px -10px rgba(34, 24, 74, 0.12), 0 0 0 1px var(--border-subtle);
+            --modal-backdrop: rgba(24, 20, 44, 0.58);
+        }
+
+        /* ==========================================================================
+           2. RESET & BASE LAYOUT (NO HORIZONTAL OVERFLOW, SAFE IFRAME SIZING)
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            background-image: var(--bg-gradient);
+            color: var(--text-primary);
+            transition: background-color 0.28s ease, color 0.28s ease;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 14px 24px;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1120px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* ==========================================================================
+           3. GPU-ACCELERATED LAYOUT-SAFE ANIMATIONS
+           ========================================================================== */
+        @keyframes ringOrbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes triPulse {
+            0%, 100% { transform: scale(1); opacity: 0.92; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+
+        @keyframes sheenSweep {
+            0% { transform: translateX(-140%) skewX(-22deg); }
+            45%, 100% { transform: translateX(260%) skewX(-22deg); }
+        }
+
+        @keyframes scannerShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        @keyframes statPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.07); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes hintUp {
+            0% { transform: translateY(6px); opacity: 0.5; }
+            55% { transform: translateY(-4px); opacity: 1; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes hintDown {
+            0% { transform: translateY(-6px); opacity: 0.5; }
+            55% { transform: translateY(4px); opacity: 1; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            22% { transform: translateX(-6px); }
+            46% { transform: translateX(6px); }
+            70% { transform: translateX(-4px); }
+            88% { transform: translateX(4px); }
+        }
+
+        @keyframes rowSlideIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes modalPopIn {
+            from { opacity: 0; transform: scale(0.94) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translate3d(0, -12px, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate3d(var(--dx, 0px), 260px, 0) rotate(var(--rot, 360deg)); opacity: 0; }
+        }
+
+        .logo-ring-spin {
+            transform-origin: 32px 32px;
+            animation: ringOrbit 24s linear infinite;
+        }
+
+        .logo-tri-pulse {
+            transform-origin: 32px 32px;
+            animation: triPulse 3.2s ease-in-out infinite;
+        }
+
+        .anim-stat-pop {
+            animation: statPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .anim-hint-up {
+            animation: hintUp 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .anim-hint-down {
+            animation: hintDown 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .anim-shake {
+            animation: shakeX 0.36s ease;
+        }
+
+        /* ==========================================================================
+           4. HEADER & CONTROLS
+           ========================================================================== */
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 18px;
+            background: var(--bg-card);
+            border-radius: 18px;
+            box-shadow: var(--shadow-card);
+            transition: background 0.28s ease, box-shadow 0.28s ease;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            user-select: none;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 10px var(--cyan-glow));
+        }
+
+        .brand-text-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            line-height: 1.05;
+            background: linear-gradient(120deg, var(--text-primary) 25%, var(--accent-secondary) 65%, var(--accent-primary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .brand-sub {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .header-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ctrl-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card-elevated);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        .ctrl-btn:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px -6px var(--accent-glow);
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.97);
+        }
+
+        .badge-tag {
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            background: rgba(124, 58, 237, 0.22);
+            color: var(--accent-secondary);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+
+        body.light-mode .badge-tag {
+            background: rgba(109, 40, 217, 0.12);
+            color: var(--accent-primary);
+            border-color: rgba(109, 40, 217, 0.24);
+        }
+
+        /* ==========================================================================
+           5. MAIN 2-COLUMN WORKSPACE GRID
+           ========================================================================== */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.18fr 0.82fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 880px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            transition: background 0.28s ease, box-shadow 0.28s ease;
+        }
+
+        .section-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* ==========================================================================
+           6. DIFFICULTY TIER PILLS
+           ========================================================================== */
+        .tier-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .tier-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 11px 8px;
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-pill);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        .tier-btn:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+        }
+
+        .tier-btn:active {
+            transform: scale(0.97);
+        }
+
+        .tier-btn.is-active {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(56, 189, 248, 0.2));
+            border-color: var(--accent-secondary);
+            color: var(--text-primary);
+            box-shadow: 0 0 20px -4px var(--accent-glow);
+        }
+
+        body.light-mode .tier-btn.is-active {
+            background: linear-gradient(135deg, rgba(109, 40, 217, 0.16), rgba(2, 132, 199, 0.14));
+            border-color: var(--accent-primary);
+        }
+
+        .tier-name {
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .tier-range {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .tier-pts {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--accent-secondary);
+            margin-top: 1px;
+        }
+
+        body.light-mode .tier-pts {
+            color: var(--accent-primary);
+        }
+
+        /* ==========================================================================
+           7. 2-COLUMN TELEMETRY & SCANNER BAR
+           ========================================================================== */
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .stat-box {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-title {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .stat-value.cyan-accent {
+            color: var(--accent-secondary);
+        }
+
+        body.light-mode .stat-value.cyan-accent {
+            color: var(--accent-primary);
+        }
+
+        /* Visual Active Range Scanner Track */
+        .scanner-track {
+            position: relative;
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .scanner-fill {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0%;
+            width: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--accent-primary));
+            background-size: 200% 100%;
+            animation: scannerShimmer 3.6s linear infinite;
+            transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 12px var(--cyan-glow);
+        }
+
+        /* ==========================================================================
+           8. FEEDBACK HINT BANNER
+           ========================================================================== */
+        .hint-banner {
+            min-height: 54px;
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .hint-banner.is-higher {
+            border-color: rgba(56, 189, 248, 0.55);
+            background: rgba(56, 189, 248, 0.11);
+        }
+
+        .hint-banner.is-lower {
+            border-color: rgba(245, 158, 11, 0.55);
+            background: rgba(245, 158, 11, 0.11);
+        }
+
+        .hint-banner.is-win {
+            border-color: rgba(16, 185, 129, 0.65);
+            background: rgba(16, 185, 129, 0.14);
+        }
+
+        .hint-banner.is-warn {
+            border-color: rgba(244, 63, 94, 0.55);
+            background: rgba(244, 63, 94, 0.11);
+        }
+
+        .hint-badge {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 8px;
+            background: rgba(124, 58, 237, 0.2);
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        /* ==========================================================================
+           9. INPUT & ACTION BUTTONS
+           ========================================================================== */
+        .guess-form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .guess-input {
+            flex: 1;
+            min-width: 0;
+            height: 52px;
+            padding: 0 16px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border-strong);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 20px;
+            font-weight: 800;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .guess-input:focus {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 3px var(--cyan-glow);
+        }
+
+        .guess-input::placeholder {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            position: relative;
+            overflow: hidden;
+            height: 52px;
+            padding: 0 24px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent-primary), #4f46e5, var(--accent-secondary));
+            color: #ffffff;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            box-shadow: 0 10px 24px -6px var(--accent-glow);
+            transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            white-space: nowrap;
+            touch-action: manipulation;
+        }
+
+        .btn-primary::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+            animation: sheenSweep 4.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px -6px var(--accent-glow);
+            filter: brightness(1.06);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .secondary-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .btn-secondary {
+            height: 44px;
+            padding: 0 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card-elevated);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.97);
+        }
+
+        /* ==========================================================================
+           10. GUESS HISTORY STRIP
+           ========================================================================== */
+        .history-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            min-height: 36px;
+            max-height: 112px;
+            overflow-y: auto;
+            padding: 10px;
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .history-empty {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            margin: auto 0;
+        }
+
+        .guess-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 800;
+            animation: rowSlideIn 0.24s ease forwards;
+        }
+
+        .guess-chip.chip-up {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-secondary);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+        }
+
+        body.light-mode .guess-chip.chip-up {
+            color: #0369a1;
+            background: rgba(2, 132, 199, 0.12);
+        }
+
+        .guess-chip.chip-down {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.32);
+        }
+
+        .guess-chip.chip-win {
+            background: rgba(16, 185, 129, 0.18);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.42);
+        }
+
+        /* ==========================================================================
+           11. CUMULATIVE LEADERBOARD PANEL
+           ========================================================================== */
+        .lb-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            padding: 4px;
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 14px;
+        }
+
+        .lb-tab {
+            padding: 8px 6px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+            touch-action: manipulation;
+        }
+
+        .lb-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .lb-tab.is-active {
+            background: var(--accent-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px -3px var(--accent-glow);
+        }
+
+        .lb-header-row {
+            display: grid;
+            grid-template-columns: 44px 1fr 56px 84px;
+            gap: 6px;
+            padding: 0 10px 8px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .lb-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 8px;
+            max-height: 310px;
+            overflow-y: auto;
+        }
+
+        .lb-row {
+            display: grid;
+            grid-template-columns: 44px 1fr 56px 84px;
+            gap: 6px;
+            align-items: center;
+            padding: 10px;
+            border-radius: 12px;
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-subtle);
+            font-size: 13px;
+            animation: rowSlideIn 0.26s ease both;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .lb-row.is-me {
+            background: var(--bg-row-me);
+            border-color: var(--accent-secondary);
+        }
+
+        body.light-mode .lb-row.is-me {
+            border-color: var(--accent-primary);
+        }
+
+        .lb-rank {
+            font-family: var(--font-mono);
+            font-weight: 900;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .lb-name {
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .you-pill {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 900;
+            padding: 1px 5px;
+            border-radius: 5px;
+            background: var(--accent-primary);
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .lb-wins {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .lb-pts {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--accent-secondary);
+            text-align: right;
+        }
+
+        body.light-mode .lb-pts {
+            color: var(--accent-primary);
+        }
+
+        .lb-empty {
+            padding: 34px 16px;
+            text-align: center;
+            border-radius: 14px;
+            background: var(--bg-card-elevated);
+            border: 1px dashed var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .lb-footer-summary {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* ==========================================================================
+           12. CENTERED DIALOG MODALS (NAME LOGIN & VICTORY DIALOG)
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--modal-backdrop);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.is-open {
+            display: flex;
+        }
+
+        .modal-box {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            max-width: 420px;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 22px;
+            padding: 24px 22px;
+            box-shadow: 0 26px 60px -12px rgba(0, 0, 0, 0.72), 0 0 32px -6px var(--accent-glow);
+            animation: modalPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+        }
+
+        .modal-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+
+        .modal-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-strong);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 15px;
+            font-weight: 700;
+            outline: none;
+            margin-bottom: 8px;
+        }
+
+        .modal-input:focus {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 3px var(--cyan-glow);
+        }
+
+        .modal-error {
+            min-height: 18px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--danger);
+            margin-bottom: 12px;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .modal-actions .btn-primary,
+        .modal-actions .btn-secondary {
+            width: 100%;
+        }
+
+        /* Victory Dialog Specifics */
+        .confetti-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: 8px;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            animation: confettiFall 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .win-hero {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .win-pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            background: rgba(16, 185, 129, 0.18);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.42);
+            margin-bottom: 8px;
+        }
+
+        .win-secret-readout {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .win-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .win-stat-card {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px 12px;
+            text-align: center;
+        }
+
+        .win-stat-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .win-stat-num {
+            font-family: var(--font-mono);
+            font-size: 21px;
+            font-weight: 900;
+            color: var(--accent-secondary);
+        }
+
+        body.light-mode .win-stat-num {
+            color: var(--accent-primary);
+        }
+
+        /* ==========================================================================
+           13. BOTTOM WATERMARK (OUTSIDE ALL CABINETS/CARDS)
+           ========================================================================== */
+        .site-watermark {
+            margin-top: 22px;
+            padding: 6px 12px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- HEADER -->
+        <header class="topbar">
+            <div class="brand-wrap">
+                <!-- Transparent SVG Logo: Triangle inside a circular number-line boundary -->
+                <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <g class="logo-ring-spin">
+                        <circle cx="32" cy="32" r="27" stroke="url(#axiomGrad1)" stroke-width="2.5" stroke-dasharray="3 4"/>
+                        <line x1="32" y1="2" x2="32" y2="7" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="62" y1="32" x2="57" y2="32" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="32" y1="62" x2="32" y2="57" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="2" y1="32" x2="7" y2="32" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round"/>
+                    </g>
+                    <circle cx="32" cy="32" r="21.5" stroke="url(#axiomGrad2)" stroke-width="1.5" stroke-opacity="0.7"/>
+                    <g class="logo-tri-pulse">
+                        <polygon points="32,14 48,43 16,43" stroke="url(#axiomGrad1)" stroke-width="3" stroke-linejoin="round" fill="none"/>
+                        <circle cx="32" cy="33" r="2.4" fill="#38bdf8"/>
+                    </g>
+                    <defs>
+                        <linearGradient id="axiomGrad1" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#7c3aed"/>
+                        </linearGradient>
+                        <linearGradient id="axiomGrad2" x1="56" y1="8" x2="8" y2="56" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#a78bfa"/>
+                            <stop offset="100%" stop-color="#38bdf8"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="brand-text-group">
+                    <span class="brand-title">AXIOM</span>
+                    <span class="brand-sub">Precision Number Protocol</span>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <button type="button" id="playerBadgeBtn" class="ctrl-btn" title="Change your player name">
+                    <span id="playerNameLabel">SET NAME</span>
+                    <span class="badge-tag">CHANGE NAME</span>
+                </button>
+                <button type="button" id="themeToggleBtn" class="ctrl-btn" title="Switch Dark / Light Theme">
+                    <span id="themeIcon">☀️</span>
+                    <span id="themeText">LIGHT MODE</span>
+                </button>
+                <button type="button" id="sfxToggleBtn" class="ctrl-btn" title="Toggle Sound Effects">
+                    <span id="sfxIcon">🔊</span>
+                    <span id="sfxText">SFX ON</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN 2-COLUMN WORKSPACE -->
+        <main class="workspace-grid">
+            <!-- LEFT: GAME CABINET -->
+            <section class="panel-card" aria-label="AXIOM Game Console">
+                <div class="section-label">
+                    <span>Difficulty Tier</span>
+                    <span id="tierCapLabel">MAX REWARD: 3.00 PTS</span>
+                </div>
+
+                <div class="tier-grid" role="group" aria-label="Difficulty Selection">
+                    <button type="button" class="tier-btn is-active" data-tier="easy">
+                        <span class="tier-name">Easy</span>
+                        <span class="tier-range">0 – 1,000</span>
+                        <span class="tier-pts">0 – 3.00 PTS</span>
+                    </button>
+                    <button type="button" class="tier-btn" data-tier="medium">
+                        <span class="tier-name">Medium</span>
+                        <span class="tier-range">0 – 2,000</span>
+                        <span class="tier-pts">0 – 6.00 PTS</span>
+                    </button>
+                    <button type="button" class="tier-btn" data-tier="hard">
+                        <span class="tier-name">Hard</span>
+                        <span class="tier-range">0 – 5,000</span>
+                        <span class="tier-pts">0 – 9.00 PTS</span>
+                    </button>
+                </div>
+
+                <!-- 2-COLUMN TELEMETRY (NO CANDIDATES CARD) -->
+                <div class="telemetry-grid">
+                    <div class="stat-box" id="guessesCard">
+                        <span class="stat-title">Guesses</span>
+                        <span class="stat-value" id="guessesValue">0</span>
+                    </div>
+                    <div class="stat-box" id="rangeCard">
+                        <span class="stat-title">Active Range</span>
+                        <span class="stat-value cyan-accent" id="rangeValue">0 — 1,000</span>
+                    </div>
+                </div>
+
+                <!-- VISUAL NARROWED RANGE SCANNER -->
+                <div class="scanner-track" aria-hidden="true">
+                    <div class="scanner-fill" id="scannerFill"></div>
+                </div>
+
+                <!-- DIRECTIONAL HINT BANNER -->
+                <div class="hint-banner" id="hintBanner" role="status" aria-live="polite">
+                    <span id="hintMessage">Enter a number inside the active range to begin.</span>
+                    <span class="hint-badge" id="hintBadge">READY</span>
+                </div>
+
+                <!-- GUESS INPUT & SUBMIT -->
+                <div class="guess-form-row">
+                    <input
+                        type="number"
+                        id="guessInput"
+                        class="guess-input"
+                        inputmode="numeric"
+                        placeholder="Type integer..."
+                        autocomplete="off"
+                    >
+                    <button type="button" id="guessBtn" class="btn-primary">GUESS ⚡</button>
+                </div>
+
+                <!-- SECONDARY CONTROLS -->
+                <div class="secondary-actions">
+                    <button type="button" id="randomBtn" class="btn-secondary">RANDOM 🎲</button>
+                    <button type="button" id="newRoundBtn" class="btn-secondary">NEW ROUND ↻</button>
+                </div>
+
+                <!-- GUESS LOG -->
+                <div class="section-label">
+                    <span>Attempt Telemetry Log</span>
+                    <span id="logCountLabel">0 ENTRIES</span>
+                </div>
+                <div class="history-strip" id="historyStrip">
+                    <span class="history-empty">No guesses submitted in this round yet.</span>
+                </div>
+            </section>
+
+            <!-- RIGHT: BOT-FREE CUMULATIVE LEADERBOARDS -->
+            <aside class="panel-card" aria-label="Cumulative Leaderboards">
+                <div class="section-label">
+                    <span>Cumulative Standings</span>
+                    <span id="periodKeyLabel">TODAY</span>
+                </div>
+
+                <div class="lb-tabs" role="tablist" aria-label="Leaderboard Timeframe">
+                    <button type="button" class="lb-tab is-active" data-period="daily" role="tab" aria-selected="true">Daily</button>
+                    <button type="button" class="lb-tab" data-period="weekly" role="tab" aria-selected="false">Weekly</button>
+                    <button type="button" class="lb-tab" data-period="monthly" role="tab" aria-selected="false">Monthly</button>
+                </div>
+
+                <div class="lb-header-row">
+                    <span>#</span>
+                    <span>Name</span>
+                    <span style="text-align:center;">Wins</span>
+                    <span style="text-align:right;">Points</span>
+                </div>
+
+                <div class="lb-list" id="lbList"></div>
+
+                <div class="lb-footer-summary">
+                    <span id="yourPeriodLabel">YOUR DAILY TOTAL</span>
+                    <span id="yourPeriodPts" style="color:var(--accent-secondary);">0.00 PTS</span>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- CENTERED WATERMARK OUTSIDE ALL CABINETS -->
+    <footer class="site-watermark">MADE WITH ❤️ BY ANSH</footer>
+
+    <!-- ==========================================================================
+         DIALOG 1: NAME LOGIN / CHANGE NAME MODAL
+         ========================================================================== -->
+    <div class="modal-overlay" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+        <div class="modal-box">
+            <h2 class="modal-title" id="loginModalTitle">ENTER YOUR NAME</h2>
+            <p class="modal-desc">Enter your name to save cumulative Daily, Weekly, and Monthly points.</p>
+            <input
+                type="text"
+                id="nameInput"
+                class="modal-input"
+                maxlength="16"
+                placeholder="Your unique name (max 16 chars)..."
+                autocomplete="off"
+            >
+            <div class="modal-error" id="nameError" role="alert"></div>
+            <div class="modal-actions">
+                <button type="button" id="saveNameBtn" class="btn-primary">SAVE NAME</button>
+                <button type="button" id="guestBtn" class="btn-secondary">PLAY AS GUEST</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         DIALOG 2: VICTORY DIALOG BOX
+         ========================================================================== -->
+    <div class="modal-overlay" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
+        <div class="modal-box">
+            <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+            <div class="win-hero">
+                <div class="win-pill">TARGET LOCKED</div>
+                <h2 class="modal-title" id="winModalTitle">ROUND SOLVED!</h2>
+                <p class="win-secret-readout" id="winSummaryText">Secret 500 solved in 5 guesses.</p>
+            </div>
+
+            <div class="win-stats-grid">
+                <div class="win-stat-card">
+                    <div class="win-stat-label">Points Gained</div>
+                    <div class="win-stat-num" id="winGainedPts">+0.00 PTS</div>
+                </div>
+                <div class="win-stat-card">
+                    <div class="win-stat-label">Current Points</div>
+                    <div class="win-stat-num" id="winCurrentPts">0.00 PTS</div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="nextRoundBtn" class="btn-primary">NEXT ROUND ⚡</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         SINGLE SELF-CONTAINED ZERO-DEPENDENCY APPLICATION SCRIPT
+         ========================================================================== -->
+    <script>
+        (function () {
+            "use strict";
+
+            try {
+                /* ------------------------------------------------------------------
+                   1. SANDBOX-SAFE STORAGE (IN-MEMORY FALLBACK + LOCALSTORAGE)
+                   ------------------------------------------------------------------ */
+                var memStore = {};
+                var safeStorage = {
+                    get: function (key) {
+                        try {
+                            var val = window.localStorage.getItem(key);
+                            if (val !== null) {
+                                memStore[key] = val;
+                                return val;
+                            }
+                        } catch (e) {}
+                        return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+                    },
+                    set: function (key, value) {
+                        var str = String(value);
+                        memStore[key] = str;
+                        try {
+                            window.localStorage.setItem(key, str);
+                        } catch (e) {}
+                    }
+                };
+
+                var KEYS = {
+                    profile: "axiom_profile_v1",
+                    claimed: "axiom_claimed_names_v1",
+                    leaderboard: "axiom_leaderboard_v1",
+                    theme: "axiom_theme_v1",
+                    sfx: "axiom_sfx_v1"
+                };
+
+                /* ------------------------------------------------------------------
+                   2. DIFFICULTY CONFIG & SCORING HELPERS (2-DECIMAL PRECISION)
+                   ------------------------------------------------------------------ */
+                var TIERS = {
+                    easy: { id: "easy", label: "Easy", max: 1000, maxPts: 3.00, optimal: 10 },
+                    medium: { id: "medium", label: "Medium", max: 2000, maxPts: 6.00, optimal: 11 },
+                    hard: { id: "hard", label: "Hard", max: 5000, maxPts: 9.00, optimal: 13 }
+                };
+
+                function roundTwo(num) {
+                    return Math.round((Number(num) || 0) * 100) / 100;
+                }
+
+                function formatPts(num) {
+                    return roundTwo(num).toFixed(2);
+                }
+
+                function formatInt(num) {
+                    return Number(num).toLocaleString("en-US");
+                }
+
+                function calculatePoints(guesses, tierKey) {
+                    var cfg = TIERS[tierKey] || TIERS.easy;
+                    if (guesses <= 1) {
+                        return roundTwo(cfg.maxPts);
+                    }
+                    var ratio;
+                    if (guesses <= cfg.optimal) {
+                        ratio = 1 - ((guesses - 1) / cfg.optimal) * 0.35;
+                    } else {
+                        var extra = guesses - cfg.optimal;
+                        ratio = 0.65 * Math.exp(-0.22 * extra);
+                    }
+                    var earned = cfg.maxPts * Math.max(0.05, Math.min(1, ratio));
+                    return roundTwo(earned);
+                }
+
+                /* ------------------------------------------------------------------
+                   3. CALENDAR PERIOD KEYS (DAILY, WEEKLY, MONTHLY)
+                   ------------------------------------------------------------------ */
+                function pad2(n) {
+                    return n < 10 ? "0" + n : String(n);
+                }
+
+                function getPeriodKeys() {
+                    var now = new Date();
+                    var y = now.getFullYear();
+                    var m = pad2(now.getMonth() + 1);
+                    var d = pad2(now.getDate());
+                    var dailyKey = y + "-" + m + "-" + d;
+                    var monthlyKey = y + "-" + m;
+
+                    // ISO Week calculation
+                    var utcDate = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+                    var dayNum = utcDate.getUTCDay() || 7;
+                    utcDate.setUTCDate(utcDate.getUTCDate() + 4 - dayNum);
+                    var yearStart = new Date(Date.UTC(utcDate.getUTCFullYear(), 0, 1));
+                    var weekNo = Math.ceil((((utcDate - yearStart) / 86400000) + 1) / 7);
+                    var weeklyKey = utcDate.getUTCFullYear() + "-W" + pad2(weekNo);
+
+                    return {
+                        daily: dailyKey,
+                        weekly: weeklyKey,
+                        monthly: monthlyKey
+                    };
+                }
+
+                /* ------------------------------------------------------------------
+                   4. PERMANENT USER ID & ONE-USERNAME-PER-USER REGISTRY
+                   ------------------------------------------------------------------ */
+                function makeUserId() {
+                    var rand = Math.random().toString(36).slice(2, 8);
+                    return "usr_" + Date.now().toString(36) + "_" + rand;
+                }
+
+                function normalizeName(name) {
+                    return String(name || "").trim().toLowerCase();
+                }
+
+                function loadClaimedNames() {
+                    var raw = safeStorage.get(KEYS.claimed);
+                    var map = {};
+                    if (raw) {
+                        try {
+                            var parsed = JSON.parse(raw);
+                            if (parsed && typeof parsed === "object") {
+                                for (var k in parsed) {
+                                    if (Object.prototype.hasOwnProperty.call(parsed, k) && typeof parsed[k] === "string") {
+                                        map[normalizeName(k)] = parsed[k];
+                                    }
+                                }
+                            }
+                        } catch (e) {}
+                    }
+                    return map;
+                }
+
+                var claimedNames = loadClaimedNames();
+
+                function saveClaimedNames() {
+                    safeStorage.set(KEYS.claimed, JSON.stringify(claimedNames));
+                }
+
+                function loadProfile() {
+                    var raw = safeStorage.get(KEYS.profile);
+                    if (raw) {
+                        try {
+                            var p = JSON.parse(raw);
+                            if (p && typeof p === "object" && p.userId) {
+                                return {
+                                    userId: String(p.userId),
+                                    name: String(p.name || ""),
+                                    isGuest: Boolean(p.isGuest),
+                                    hasOnboarded: Boolean(p.hasOnboarded)
+                                };
+                            }
+                        } catch (e) {}
+                    }
+                    var created = {
+                        userId: makeUserId(),
+                        name: "",
+                        isGuest: false,
+                        hasOnboarded: false
+                    };
+                    safeStorage.set(KEYS.profile, JSON.stringify(created));
+                    return created;
+                }
+
+                var profile = loadProfile();
+
+                function saveProfile() {
+                    safeStorage.set(KEYS.profile, JSON.stringify(profile));
+                }
+
+                // Ensure current profile's non-guest name is registered to their userId
+                if (!profile.isGuest && profile.name) {
+                    var initNorm = normalizeName(profile.name);
+                    if (initNorm && initNorm !== "guest" && !claimedNames[initNorm]) {
+                        claimedNames[initNorm] = profile.userId;
+                        saveClaimedNames();
+                    }
+                }
+
+                /* ------------------------------------------------------------------
+                   5. BOT-FREE CUMULATIVE LEADERBOARD ENGINE
+                   ------------------------------------------------------------------ */
+                function loadLeaderboard() {
+                    var keys = getPeriodKeys();
+                    var fresh = {
+                        dailyKey: keys.daily,
+                        weeklyKey: keys.weekly,
+                        monthlyKey: keys.monthly,
+                        daily: {},
+                        weekly: {},
+                        monthly: {}
+                    };
+                    var raw = safeStorage.get(KEYS.leaderboard);
+                    if (raw) {
+                        try {
+                            var parsed = JSON.parse(raw);
+                            if (parsed && typeof parsed === "object") {
+                                if (parsed.dailyKey === keys.daily && parsed.daily) fresh.daily = parsed.daily;
+                                if (parsed.weeklyKey === keys.weekly && parsed.weekly) fresh.weekly = parsed.weekly;
+                                if (parsed.monthlyKey === keys.monthly && parsed.monthly) fresh.monthly = parsed.monthly;
+                            }
+                        } catch (e) {}
+                    }
+                    return fresh;
+                }
+
+                var lbStore = loadLeaderboard();
+
+                function saveLeaderboard() {
+                    safeStorage.set(KEYS.leaderboard, JSON.stringify(lbStore));
+                }
+
+                function ensureFreshPeriods() {
+                    var keys = getPeriodKeys();
+                    var changed = false;
+                    if (lbStore.dailyKey !== keys.daily) {
+                        lbStore.dailyKey = keys.daily;
+                        lbStore.daily = {};
+                        changed = true;
+                    }
+                    if (lbStore.weeklyKey !== keys.weekly) {
+                        lbStore.weeklyKey = keys.weekly;
+                        lbStore.weekly = {};
+                        changed = true;
+                    }
+                    if (lbStore.monthlyKey !== keys.monthly) {
+                        lbStore.monthlyKey = keys.monthly;
+                        lbStore.monthly = {};
+                        changed = true;
+                    }
+                    if (changed) saveLeaderboard();
+                }
+
+                function getDisplayName() {
+                    if (profile.isGuest) return "Guest";
+                    return profile.name ? profile.name : "Guest";
+                }
+
+                function updatePlayerNameAcrossLeaderboards(userId, newDisplayName) {
+                    ensureFreshPeriods();
+                    var periods = ["daily", "weekly", "monthly"];
+                    var changed = false;
+                    for (var i = 0; i < periods.length; i++) {
+                        var bucket = lbStore[periods[i]];
+                        if (bucket && bucket[userId]) {
+                            bucket[userId].name = newDisplayName;
+                            changed = true;
+                        }
+                    }
+                    if (changed) saveLeaderboard();
+                }
+
+                function recordVictoryScore(earnedPts) {
+                    ensureFreshPeriods();
+                    var uid = profile.userId;
+                    var dName = getDisplayName();
+                    var periods = ["daily", "weekly", "monthly"];
+                    var totals = {};
+
+                    for (var i = 0; i < periods.length; i++) {
+                        var p = periods[i];
+                        var bucket = lbStore[p];
+                        if (!bucket[uid]) {
+                            bucket[uid] = {
+                                userId: uid,
+                                name: dName,
+                                wins: 0,
+                                points: 0
+                            };
+                        }
+                        bucket[uid].name = dName;
+                        bucket[uid].wins = (Number(bucket[uid].wins) || 0) + 1;
+                        bucket[uid].points = roundTwo((Number(bucket[uid].points) || 0) + earnedPts);
+                        totals[p] = bucket[uid].points;
+                    }
+
+                    saveLeaderboard();
+                    return totals;
+                }
+
+                function getPlayerPeriodPoints(periodKey) {
+                    ensureFreshPeriods();
+                    var bucket = lbStore[periodKey] || {};
+                    var rec = bucket[profile.userId];
+                    return rec ? roundTwo(rec.points) : 0;
+                }
+
+                /* ------------------------------------------------------------------
+                   6. WEB AUDIO API SYNTHESIZER (ZERO EXTERNAL AUDIO FILES)
+                   ------------------------------------------------------------------ */
+                var sfxEnabled = safeStorage.get(KEYS.sfx) !== "off";
+                var audioCtx = null;
+
+                function playTone(freq, duration, type, volume, delaySec) {
+                    if (!sfxEnabled) return;
+                    try {
+                        var AudioContextRef = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioContextRef) return;
+                        if (!audioCtx) {
+                            audioCtx = new AudioContextRef();
+                        }
+                        if (audioCtx.state === "suspended") {
+                            audioCtx.resume();
+                        }
+                        var start = audioCtx.currentTime + (delaySec || 0);
+                        var osc = audioCtx.createOscillator();
+                        var gain = audioCtx.createGain();
+                        osc.type = type || "sine";
+                        osc.frequency.setValueAtTime(freq, start);
+                        gain.gain.setValueAtTime(volume || 0.08, start);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(start);
+                        osc.stop(start + duration);
+                    } catch (e) {}
+                }
+
+                var sfx = {
+                    click: function () { playTone(520, 0.055, "triangle", 0.06, 0); },
+                    higher: function () {
+                        playTone(440, 0.09, "sine", 0.08, 0);
+                        playTone(620, 0.12, "sine", 0.08, 0.07);
+                    },
+                    lower: function () {
+                        playTone(540, 0.09, "sine", 0.08, 0);
+                        playTone(360, 0.12, "sine", 0.08, 0.07);
+                    },
+                    error: function () {
+                        playTone(190, 0.14, "sawtooth", 0.06, 0);
+                    },
+                    win: function () {
+                        playTone(523.25, 0.12, "triangle", 0.09, 0);
+                        playTone(659.25, 0.12, "triangle", 0.09, 0.09);
+                        playTone(783.99, 0.14, "triangle", 0.09, 0.18);
+                        playTone(1046.50, 0.28, "triangle", 0.10, 0.28);
+                    }
+                };
+
+                /* ------------------------------------------------------------------
+                   7. GAME STATE & DOM REFERENCES
+                   ------------------------------------------------------------------ */
+                var state = {
+                    tier: "easy",
+                    secret: 0,
+                    activeMin: 0,
+                    activeMax: 1000,
+                    guesses: 0,
+                    solved: false,
+                    history: [],
+                    lbPeriod: "daily"
+                };
+
+                var dom = {
+                    playerBadgeBtn: document.getElementById("playerBadgeBtn"),
+                    playerNameLabel: document.getElementById("playerNameLabel"),
+                    themeToggleBtn: document.getElementById("themeToggleBtn"),
+                    themeIcon: document.getElementById("themeIcon"),
+                    themeText: document.getElementById("themeText"),
+                    sfxToggleBtn: document.getElementById("sfxToggleBtn"),
+                    sfxIcon: document.getElementById("sfxIcon"),
+                    sfxText: document.getElementById("sfxText"),
+                    tierCapLabel: document.getElementById("tierCapLabel"),
+                    tierBtns: document.querySelectorAll(".tier-btn"),
+                    guessesCard: document.getElementById("guessesCard"),
+                    guessesValue: document.getElementById("guessesValue"),
+                    rangeCard: document.getElementById("rangeCard"),
+                    rangeValue: document.getElementById("rangeValue"),
+                    scannerFill: document.getElementById("scannerFill"),
+                    hintBanner: document.getElementById("hintBanner"),
+                    hintMessage: document.getElementById("hintMessage"),
+                    hintBadge: document.getElementById("hintBadge"),
+                    guessInput: document.getElementById("guessInput"),
+                    guessBtn: document.getElementById("guessBtn"),
+                    randomBtn: document.getElementById("randomBtn"),
+                    newRoundBtn: document.getElementById("newRoundBtn"),
+                    logCountLabel: document.getElementById("logCountLabel"),
+                    historyStrip: document.getElementById("historyStrip"),
+                    periodKeyLabel: document.getElementById("periodKeyLabel"),
+                    lbTabs: document.querySelectorAll(".lb-tab"),
+                    lbList: document.getElementById("lbList"),
+                    yourPeriodLabel: document.getElementById("yourPeriodLabel"),
+                    yourPeriodPts: document.getElementById("yourPeriodPts"),
+                    loginModal: document.getElementById("loginModal"),
+                    nameInput: document.getElementById("nameInput"),
+                    nameError: document.getElementById("nameError"),
+                    saveNameBtn: document.getElementById("saveNameBtn"),
+                    guestBtn: document.getElementById("guestBtn"),
+                    winModal: document.getElementById("winModal"),
+                    confettiLayer: document.getElementById("confettiLayer"),
+                    winSummaryText: document.getElementById("winSummaryText"),
+                    winGainedPts: document.getElementById("winGainedPts"),
+                    winCurrentPts: document.getElementById("winCurrentPts"),
+                    nextRoundBtn: document.getElementById("nextRoundBtn")
+                };
+
+                /* ------------------------------------------------------------------
+                   8. THEME ENGINE (100% RELIABLE DARK & LIGHT MODE)
+                   ------------------------------------------------------------------ */
+                var currentTheme = safeStorage.get(KEYS.theme) === "light" ? "light" : "dark";
+
+                function applyTheme(mode) {
+                    currentTheme = mode === "light" ? "light" : "dark";
+                    var isLight = currentTheme === "light";
+                    var rootEl = document.documentElement;
+                    var bodyEl = document.body;
+
+                    if (isLight) {
+                        rootEl.classList.add("light-mode");
+                        bodyEl.classList.add("light-mode");
+                        rootEl.style.setProperty("--bg-page", "#eeedf3");
+                        rootEl.style.setProperty("--bg-card", "#ffffff");
+                        rootEl.style.setProperty("--bg-card-elevated", "#f6f5fb");
+                        rootEl.style.setProperty("--text-primary", "#18142c");
+                        bodyEl.style.backgroundColor = "#eeedf3";
+                        bodyEl.style.color = "#18142c";
+                        dom.themeIcon.textContent = "🌙";
+                        dom.themeText.textContent = "DARK MODE";
+                    } else {
+                        rootEl.classList.remove("light-mode");
+                        bodyEl.classList.remove("light-mode");
+                        rootEl.style.setProperty("--bg-page", "#090714");
+                        rootEl.style.setProperty("--bg-card", "#120f24");
+                        rootEl.style.setProperty("--bg-card-elevated", "#191532");
+                        rootEl.style.setProperty("--text-primary", "#f5f3ff");
+                        bodyEl.style.backgroundColor = "#090714";
+                        bodyEl.style.color = "#f5f3ff";
+                        dom.themeIcon.textContent = "☀️";
+                        dom.themeText.textContent = "LIGHT MODE";
+                    }
+                    safeStorage.set(KEYS.theme, currentTheme);
+                }
+
+                function updateSfxButton() {
+                    dom.sfxIcon.textContent = sfxEnabled ? "🔊" : "🔇";
+                    dom.sfxText.textContent = sfxEnabled ? "SFX ON" : "SFX OFF";
+                }
+
+                function updatePlayerBadge() {
+                    if (profile.isGuest) {
+                        dom.playerNameLabel.textContent = "GUEST";
+                    } else if (profile.name) {
+                        dom.playerNameLabel.textContent = profile.name.toUpperCase();
+                    } else {
+                        dom.playerNameLabel.textContent = "SET NAME";
+                    }
+                }
+
+                /* ------------------------------------------------------------------
+                   9. UI ANIMATION TRIGGERS & TELEMETRY RENDERING
+                   ------------------------------------------------------------------ */
+                function triggerAnim(el, className) {
+                    if (!el) return;
+                    el.classList.remove(className);
+                    void el.offsetWidth;
+                    el.classList.add(className);
+                }
+
+                function updateTelemetry() {
+                    var cfg = TIERS[state.tier];
+                    dom.guessesValue.textContent = String(state.guesses);
+                    dom.rangeValue.textContent = formatInt(state.activeMin) + " — " + formatInt(state.activeMax);
+
+                    var totalSpan = cfg.max || 1;
+                    var leftPct = (state.activeMin / totalSpan) * 100;
+                    var widthPct = Math.max(1.5, ((state.activeMax - state.activeMin) / totalSpan) * 100);
+                    if (leftPct + widthPct > 100) {
+                        widthPct = 100 - leftPct;
+                    }
+                    dom.scannerFill.style.left = leftPct.toFixed(2) + "%";
+                    dom.scannerFill.style.width = widthPct.toFixed(2) + "%";
+                }
+
+                function setHint(text, badgeText, variant, animClass) {
+                    dom.hintMessage.textContent = text;
+                    dom.hintBadge.textContent = badgeText;
+                    dom.hintBanner.className = "hint-banner" + (variant ? " " + variant : "");
+                    if (animClass) {
+                        triggerAnim(dom.hintBanner, animClass);
+                    }
+                }
+
+                function renderHistory() {
+                    var count = state.history.length;
+                    dom.logCountLabel.textContent = count + (count === 1 ? " ENTRY" : " ENTRIES");
+                    if (count === 0) {
+                        dom.historyStrip.innerHTML = '<span class="history-empty">No guesses submitted in this round yet.</span>';
+                        return;
+                    }
+                    var html = "";
+                    for (var i = count - 1; i >= 0; i--) {
+                        var item = state.history[i];
+                        var cls = item.dir === "up" ? "chip-up" : (item.dir === "down" ? "chip-down" : "chip-win");
+                        var arrow = item.dir === "up" ? "▲" : (item.dir === "down" ? "▼" : "★");
+                        html += '<span class="guess-chip ' + cls + '">#' + (i + 1) + ' ' + formatInt(item.val) + ' ' + arrow + '</span>';
+                    }
+                    dom.historyStrip.innerHTML = html;
+                }
+
+                function startNewRound(playSound) {
+                    var cfg = TIERS[state.tier];
+                    state.secret = Math.floor(Math.random() * (cfg.max + 1));
+                    state.activeMin = 0;
+                    state.activeMax = cfg.max;
+                    state.guesses = 0;
+                    state.solved = false;
+                    state.history = [];
+
+                    dom.tierCapLabel.textContent = "MAX REWARD: " + formatPts(cfg.maxPts) + " PTS";
+                    dom.guessInput.value = "";
+                    dom.guessInput.min = "0";
+                    dom.guessInput.max = String(cfg.max);
+                    dom.guessInput.placeholder = "0 – " + formatInt(cfg.max);
+
+                    updateTelemetry();
+                    renderHistory();
+                    setHint(
+                        "Target generated between 0 and " + formatInt(cfg.max) + ". Take your first shot!",
+                        "ACTIVE",
+                        "",
+                        ""
+                    );
+
+                    if (playSound) sfx.click();
+                }
+
+                /* ------------------------------------------------------------------
+                   10. GUESS SUBMISSION & RANDOM FILL
+                   ------------------------------------------------------------------ */
+                function handleGuessSubmit() {
+                    if (state.solved) {
+                        startNewRound(true);
+                        return;
+                    }
+
+                    var rawVal = dom.guessInput.value.trim();
+                    if (rawVal === "") {
+                        sfx.error();
+                        setHint("Enter an integer between " + formatInt(state.activeMin) + " and " + formatInt(state.activeMax) + ".", "INPUT NEEDED", "is-warn", "anim-shake");
+                        dom.guessInput.focus();
+                        return;
+                    }
+
+                    var num = Number(rawVal);
+                    if (!isFinite(num) || Math.floor(num) !== num) {
+                        sfx.error();
+                        setHint("Whole integers only (no decimals).", "INVALID", "is-warn", "anim-shake");
+                        dom.guessInput.focus();
+                        return;
+                    }
+
+                    if (num < state.activeMin || num > state.activeMax) {
+                        sfx.error();
+                        setHint(
+                            "Stay inside the active range: " + formatInt(state.activeMin) + " to " + formatInt(state.activeMax) + ".",
+                            "OUT OF BOUNDS",
+                            "is-warn",
+                            "anim-shake"
+                        );
+                        dom.guessInput.focus();
+                        return;
+                    }
+
+                    state.guesses += 1;
+                    triggerAnim(dom.guessesCard, "anim-stat-pop");
+
+                    if (num === state.secret) {
+                        state.solved = true;
+                        state.activeMin = state.secret;
+                        state.activeMax = state.secret;
+                        state.history.push({ val: num, dir: "win" });
+
+                        updateTelemetry();
+                        renderHistory();
+                        triggerAnim(dom.rangeCard, "anim-stat-pop");
+
+                        var earned = calculatePoints(state.guesses, state.tier);
+                        var periodTotals = recordVictoryScore(earned);
+                        var activeTotal = periodTotals[state.lbPeriod] || earned;
+
+                        setHint(
+                            "Exact match! Secret " + formatInt(state.secret) + " cracked in " + state.guesses + (state.guesses === 1 ? " guess." : " guesses."),
+                            "+" + formatPts(earned) + " PTS",
+                            "is-win",
+                            "anim-hint-up"
+                        );
+
+                        renderLeaderboard();
+                        sfx.win();
+                        openWinModal(state.secret, state.guesses, earned, activeTotal);
+                        return;
+                    }
+
+                    if (num < state.secret) {
+                        state.activeMin = Math.max(state.activeMin, num + 1);
+                        state.history.push({ val: num, dir: "up" });
+                        updateTelemetry();
+                        renderHistory();
+                        triggerAnim(dom.rangeCard, "anim-stat-pop");
+                        sfx.higher();
+                        setHint(
+                            "Secret is GREATER THAN " + formatInt(num) + ". Aim higher!",
+                            "HIGHER ▲",
+                            "is-higher",
+                            "anim-hint-up"
+                        );
+                    } else {
+                        state.activeMax = Math.min(state.activeMax, num - 1);
+                        state.history.push({ val: num, dir: "down" });
+                        updateTelemetry();
+                        renderHistory();
+                        triggerAnim(dom.rangeCard, "anim-stat-pop");
+                        sfx.lower();
+                        setHint(
+                            "Secret is LESS THAN " + formatInt(num) + ". Aim lower!",
+                            "LOWER ▼",
+                            "is-lower",
+                            "anim-hint-down"
+                        );
+                    }
+
+                    dom.guessInput.value = "";
+                    dom.guessInput.focus();
+                }
+
+                function handleRandomFill() {
+                    if (state.solved) {
+                        startNewRound(false);
+                    }
+                    var span = state.activeMax - state.activeMin + 1;
+                    var pick = state.activeMin + Math.floor(Math.random() * span);
+                    dom.guessInput.value = String(pick);
+                    dom.guessInput.focus();
+                    sfx.click();
+                }
+
+                /* ------------------------------------------------------------------
+                   11. LEADERBOARD RENDERING (BOT-FREE, 2-DECIMAL PRECISION)
+                   ------------------------------------------------------------------ */
+                function escapeHtml(str) {
+                    return String(str)
+                        .replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;")
+                        .replace(/"/g, "&quot;");
+                }
+
+                function renderLeaderboard() {
+                    ensureFreshPeriods();
+                    var p = state.lbPeriod;
+                    var keys = getPeriodKeys();
+                    var bucket = lbStore[p] || {};
+                    var rows = [];
+
+                    for (var uid in bucket) {
+                        if (Object.prototype.hasOwnProperty.call(bucket, uid)) {
+                            rows.push(bucket[uid]);
+                        }
+                    }
+
+                    rows.sort(function (a, b) {
+                        if (b.points !== a.points) return b.points - a.points;
+                        return (b.wins || 0) - (a.wins || 0);
+                    });
+
+                    if (p === "daily") {
+                        dom.periodKeyLabel.textContent = "TODAY • " + keys.daily;
+                        dom.yourPeriodLabel.textContent = "YOUR DAILY TOTAL";
+                    } else if (p === "weekly") {
+                        dom.periodKeyLabel.textContent = "WEEK • " + keys.weekly;
+                        dom.yourPeriodLabel.textContent = "YOUR WEEKLY TOTAL";
+                    } else {
+                        dom.periodKeyLabel.textContent = "MONTH • " + keys.monthly;
+                        dom.yourPeriodLabel.textContent = "YOUR MONTHLY TOTAL";
+                    }
+
+                    if (rows.length === 0) {
+                        dom.lbList.innerHTML =
+                            '<div class="lb-empty">No scores recorded for this ' + p + ' window yet.<br>Solve a round to claim #1!</div>';
+                    } else {
+                        var html = "";
+                        for (var i = 0; i < rows.length; i++) {
+                            var entry = rows[i];
+                            var isMe = entry.userId === profile.userId;
+                            var rankMedal = i === 0 ? "🥇" : (i === 1 ? "🥈" : (i === 2 ? "🥉" : "#" + (i + 1)));
+                            var displayName = isMe ? getDisplayName() : (entry.name || "Guest");
+                            html +=
+                                '<div class="lb-row' + (isMe ? ' is-me' : '') + '" style="animation-delay:' + Math.min(i * 35, 280) + 'ms;">' +
+                                    '<span class="lb-rank">' + rankMedal + '</span>' +
+                                    '<span class="lb-name">' + escapeHtml(displayName) + (isMe ? '<span class="you-pill">YOU</span>' : '') + '</span>' +
+                                    '<span class="lb-wins">' + (entry.wins || 0) + '</span>' +
+                                    '<span class="lb-pts">' + formatPts(entry.points) + '</span>' +
+                                '</div>';
+                        }
+                        dom.lbList.innerHTML = html;
+                    }
+
+                    dom.yourPeriodPts.textContent = formatPts(getPlayerPeriodPoints(p)) + " PTS";
+                }
+
+                /* ------------------------------------------------------------------
+                   12. NAME LOGIN DIALOG (PERMANENT USER ID + UNIQUE USERNAME CHECK)
+                   ------------------------------------------------------------------ */
+                function openLoginModal() {
+                    dom.nameError.textContent = "";
+                    dom.nameInput.value = (!profile.isGuest && profile.name) ? profile.name : "";
+                    dom.loginModal.classList.add("is-open");
+                    setTimeout(function () {
+                        dom.nameInput.focus();
+                    }, 30);
+                }
+
+                function closeLoginModal() {
+                    dom.loginModal.classList.remove("is-open");
+                    dom.guessInput.focus();
+                }
+
+                function handleSaveName() {
+                    var rawName = dom.nameInput.value.trim();
+                    if (!rawName) {
+                        sfx.error();
+                        dom.nameError.textContent = "Please enter a name or click Play as Guest.";
+                        triggerAnim(dom.nameInput, "anim-shake");
+                        dom.nameInput.focus();
+                        return;
+                    }
+
+                    if (rawName.length > 16) {
+                        sfx.error();
+                        dom.nameError.textContent = "Name must be 16 characters or fewer.";
+                        triggerAnim(dom.nameInput, "anim-shake");
+                        dom.nameInput.focus();
+                        return;
+                    }
+
+                    var norm = normalizeName(rawName);
+                    if (norm === "guest") {
+                        sfx.error();
+                        dom.nameError.textContent = "\"Guest\" is reserved. Choose a unique name or click Play as Guest.";
+                        triggerAnim(dom.nameInput, "anim-shake");
+                        dom.nameInput.focus();
+                        return;
+                    }
+
+                    // Enforce one username per unique userId
+                    var ownerId = claimedNames[norm];
+                    if (ownerId && ownerId !== profile.userId) {
+                        sfx.error();
+                        dom.nameError.textContent = "That name is already taken by another player.";
+                        triggerAnim(dom.nameInput, "anim-shake");
+                        dom.nameInput.focus();
+                        return;
+                    }
+
+                    // Release previous username if the same userId is renaming to a new name
+                    if (!profile.isGuest && profile.name) {
+                        var oldNorm = normalizeName(profile.name);
+                        if (oldNorm && oldNorm !== norm && claimedNames[oldNorm] === profile.userId) {
+                            delete claimedNames[oldNorm];
+                        }
+                    }
+
+                    // Claim new name for this permanent userId
+                    claimedNames[norm] = profile.userId;
+                    saveClaimedNames();
+
+                    profile.name = rawName;
+                    profile.isGuest = false;
+                    profile.hasOnboarded = true;
+                    saveProfile();
+
+                    // Update display name in place across all existing leaderboard entries
+                    updatePlayerNameAcrossLeaderboards(profile.userId, rawName);
+
+                    updatePlayerBadge();
+                    renderLeaderboard();
+                    sfx.click();
+                    closeLoginModal();
+                }
+
+                function handlePlayAsGuest() {
+                    // Release any previously claimed custom username owned by this userId
+                    if (!profile.isGuest && profile.name) {
+                        var oldNorm = normalizeName(profile.name);
+                        if (oldNorm && claimedNames[oldNorm] === profile.userId) {
+                            delete claimedNames[oldNorm];
+                            saveClaimedNames();
+                        }
+                    }
+
+                    profile.name = "Guest";
+                    profile.isGuest = true;
+                    profile.hasOnboarded = true;
+                    saveProfile();
+
+                    updatePlayerNameAcrossLeaderboards(profile.userId, "Guest");
+                    updatePlayerBadge();
+                    renderLeaderboard();
+                    sfx.click();
+                    closeLoginModal();
+                }
+
+                /* ------------------------------------------------------------------
+                   13. VICTORY DIALOG BOX (CONFETTI + 60FPS NUMERIC COUNT-UPS)
+                   ------------------------------------------------------------------ */
+                var winAnimFrame = null;
+
+                function spawnConfetti() {
+                    var colors = ["#38bdf8", "#7c3aed", "#10b981", "#f59e0b", "#ec4899"];
+                    var html = "";
+                    for (var i = 0; i < 28; i++) {
+                        var left = Math.round(Math.random() * 96) + 2;
+                        var dx = Math.round((Math.random() - 0.5) * 140) + "px";
+                        var rot = Math.round(Math.random() * 540 + 180) + "deg";
+                        var delay = (Math.random() * 0.25).toFixed(2) + "s";
+                        var color = colors[i % colors.length];
+                        html +=
+                            '<span class="confetti-piece" style="left:' + left + '%;background:' + color +
+                            ';--dx:' + dx + ';--rot:' + rot + ';animation-delay:' + delay + ';"></span>';
+                    }
+                    dom.confettiLayer.innerHTML = html;
+                }
+
+                function openWinModal(secretNum, guessesTaken, gainedPts, totalPts) {
+                    if (winAnimFrame) {
+                        cancelAnimationFrame(winAnimFrame);
+                        winAnimFrame = null;
+                    }
+
+                    dom.winSummaryText.textContent =
+                        "Secret " + formatInt(secretNum) + " solved in " + guessesTaken + (guessesTaken === 1 ? " guess." : " guesses.");
+
+                    spawnConfetti();
+                    dom.winModal.classList.add("is-open");
+
+                    var durationMs = 650;
+                    var startTime = performance.now();
+
+                    function step(now) {
+                        var progress = Math.min(1, (now - startTime) / durationMs);
+                        var eased = 1 - Math.pow(1 - progress, 3);
+                        var curGained = gainedPts * eased;
+                        var curTotal = totalPts * eased;
+                        dom.winGainedPts.textContent = "+" + formatPts(curGained) + " PTS";
+                        dom.winCurrentPts.textContent = formatPts(curTotal) + " PTS";
+
+                        if (progress < 1) {
+                            winAnimFrame = requestAnimationFrame(step);
+                        } else {
+                            dom.winGainedPts.textContent = "+" + formatPts(gainedPts) + " PTS";
+                            dom.winCurrentPts.textContent = formatPts(totalPts) + " PTS";
+                            winAnimFrame = null;
+                        }
+                    }
+
+                    winAnimFrame = requestAnimationFrame(step);
+                    setTimeout(function () {
+                        dom.nextRoundBtn.focus();
+                    }, 40);
+                }
+
+                function closeWinModalAndNext() {
+                    if (winAnimFrame) {
+                        cancelAnimationFrame(winAnimFrame);
+                        winAnimFrame = null;
+                    }
+                    dom.winModal.classList.remove("is-open");
+                    startNewRound(true);
+                    dom.guessInput.focus();
+                }
+
+                /* ------------------------------------------------------------------
+                   14. EVENT LISTENERS (CLEAN DOM BINDINGS)
+                   ------------------------------------------------------------------ */
+                dom.themeToggleBtn.addEventListener("click", function () {
+                    applyTheme(currentTheme === "dark" ? "light" : "dark");
+                    sfx.click();
+                });
+
+                dom.sfxToggleBtn.addEventListener("click", function () {
+                    sfxEnabled = !sfxEnabled;
+                    safeStorage.set(KEYS.sfx, sfxEnabled ? "on" : "off");
+                    updateSfxButton();
+                    if (sfxEnabled) sfx.click();
+                });
+
+                dom.playerBadgeBtn.addEventListener("click", function () {
+                    sfx.click();
+                    openLoginModal();
+                });
+
+                for (var t = 0; t < dom.tierBtns.length; t++) {
+                    (function (btn) {
+                        btn.addEventListener("click", function () {
+                            var selected = btn.getAttribute("data-tier");
+                            if (!TIERS[selected]) return;
+                            state.tier = selected;
+                            for (var j = 0; j < dom.tierBtns.length; j++) {
+                                dom.tierBtns[j].classList.toggle("is-active", dom.tierBtns[j] === btn);
+                            }
+                            startNewRound(true);
+                            dom.guessInput.focus();
+                        });
+                    })(dom.tierBtns[t]);
+                }
+
+                dom.guessBtn.addEventListener("click", handleGuessSubmit);
+                dom.randomBtn.addEventListener("click", handleRandomFill);
+                dom.newRoundBtn.addEventListener("click", function () {
+                    startNewRound(true);
+                    dom.guessInput.focus();
+                });
+
+                dom.guessInput.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleGuessSubmit();
+                    }
+                });
+
+                for (var b = 0; b < dom.lbTabs.length; b++) {
+                    (function (tabBtn) {
+                        tabBtn.addEventListener("click", function () {
+                            var period = tabBtn.getAttribute("data-period");
+                            if (!period) return;
+                            state.lbPeriod = period;
+                            for (var k = 0; k < dom.lbTabs.length; k++) {
+                                var active = dom.lbTabs[k] === tabBtn;
+                                dom.lbTabs[k].classList.toggle("is-active", active);
+                                dom.lbTabs[k].setAttribute("aria-selected", active ? "true" : "false");
+                            }
+                            renderLeaderboard();
+                            sfx.click();
+                        });
+                    })(dom.lbTabs[b]);
+                }
+
+                dom.saveNameBtn.addEventListener("click", handleSaveName);
+                dom.guestBtn.addEventListener("click", handlePlayAsGuest);
+                dom.nameInput.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSaveName();
+                    }
+                });
+
+                dom.nextRoundBtn.addEventListener("click", closeWinModalAndNext);
+
+                document.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter" && dom.winModal.classList.contains("is-open")) {
+                        e.preventDefault();
+                        closeWinModalAndNext();
+                    }
+                });
+
+                /* ------------------------------------------------------------------
+                   15. INITIAL BOOTSTRAP
+                   ------------------------------------------------------------------ */
+                applyTheme(currentTheme);
+                updateSfxButton();
+                updatePlayerBadge();
+                startNewRound(false);
+                renderLeaderboard();
+
+                if (!profile.hasOnboarded) {
+                    openLoginModal();
+                } else {
+                    dom.guessInput.focus();
+                }
+            } catch (err) {
+                if (window.console && console.error) {
+                    console.error("AXIOM initialization error:", err);
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
