@@ -1815,6 +1815,21 @@
         @media (max-width: 720px) {
             .teams-arena-grid,
             .pvp-live-scoreboard { grid-template-columns: 1fr; }
+            #pvpMatchSection .guess-form-row {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            #pvpMatchSection #pvpGuessInput,
+            #pvpMatchSection #pvpForfeitBtn {
+                grid-column: 1 / -1;
+            }
+            #pvpMatchSection .guess-form-row button {
+                width: 100%;
+                min-width: 0;
+                padding: 0 10px;
+                white-space: normal;
+                line-height: 1.15;
+            }
         }
     </style>
 </head>
