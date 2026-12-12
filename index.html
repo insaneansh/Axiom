@@ -2319,7 +2319,7 @@
                 var KEYS = {
                     profile: "axiom_profile_v1",
                     claimed: "axiom_claimed_names_v1",
-                    leaderboard: "axiom_leaderboard_v2",
+                    leaderboard: "axiom_leaderboard_v3",
                     firebaseAuth: "axiom_firebase_auth_v1",
                     theme: "axiom_theme_v1",
                     sfx: "axiom_sfx_v1"
@@ -2628,7 +2628,7 @@
 
                 function firebasePeriodUrl(period, periodKey, userId, token) {
                     var base = FIREBASE_CONFIG.databaseURL.trim().replace(/\/+$/, "");
-                    var path = "leaderboards/" + encodeURIComponent("v2_" + period + "_" + periodKey);
+                    var path = "leaderboards/" + encodeURIComponent("v3_" + period + "_" + periodKey);
                     if (userId) path += "/" + encodeURIComponent(userId);
                     return base + "/" + path + ".json?auth=" + encodeURIComponent(token);
                 }
