@@ -1,5 +1,18 @@
 {
   "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('hostId').val() === auth.uid) || data.child('hostId').val() === auth.uid || (data.child('status').val() === 'active' && data.child('turnOrder').child('' + data.child('currentTurnIndex').val()).val() === auth.uid))",
+        ".validate": "newData.hasChildren(['hostId', 'status', 'players', 'tier', 'alphaCap', 'omegaCap']) && newData.child('hostId').isString() && newData.child('status').val() in ['lobby', 'active', 'finished'] && newData.child('tier').val() in ['easy', 'medium', 'hard'] && newData.child('alphaCap').isNumber() && newData.child('alphaCap').val() >= 1 && newData.child('alphaCap').val() <= 4 && newData.child('omegaCap').isNumber() && newData.child('omegaCap').val() >= 1 && newData.child('omegaCap').val() <= 4",
+        "players": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($room).child('status').val() === 'lobby'",
+            ".validate": "newData.hasChildren(['id', 'name', 'team', 'guesses']) && newData.child('id').val() === $uid && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('team').val() in ['alpha', 'omega'] && newData.child('guesses').isNumber() && newData.child('guesses').val() >= 0"
+          }
+        }
+      }
+    },
     "leaderboards": {
       "$period": {
         ".read": true,
