@@ -1337,10 +1337,89 @@
             margin-top: 14px;
         }
 
+        .pvp-pregame-modal {
+            max-width: 620px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .pvp-pregame-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .pvp-pregame-header .modal-desc {
+            margin-bottom: 12px;
+        }
+
+        .pvp-modal-close {
+            flex: 0 0 auto;
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            background: var(--bg-card-elevated);
+            color: var(--text-primary);
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        .pvp-empty-state {
+            display: grid;
+            justify-items: center;
+            gap: 12px;
+            text-align: center;
+        }
+
+        .pvp-empty-state h2 {
+            font-size: clamp(18px, 5vw, 24px);
+            font-weight: 900;
+            letter-spacing: 0.06em;
+        }
+
+        .pvp-empty-state p {
+            max-width: 440px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .pvp-empty-state .btn-primary {
+            width: min(100%, 340px);
+        }
+
+        .pvp-setup-section {
+            margin-top: 14px;
+        }
+
+        #pvpView .workspace-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
         @media (max-width: 540px) {
             .pvp-format-grid { grid-template-columns: repeat(2, 1fr); }
             .pvp-roster { grid-template-columns: 1fr; }
             .pvp-created-modal-actions { grid-template-columns: 1fr; }
+            .pvp-pregame-overlay {
+                align-items: flex-start;
+                overflow-y: auto;
+                padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+            }
+            .pvp-pregame-modal {
+                max-height: calc(100vh - 24px);
+                padding: 18px 16px;
+                border-radius: 18px;
+            }
+        }
+
+        @supports (height: 100dvh) {
+            .pvp-pregame-modal { max-height: calc(100dvh - 32px); }
+            @media (max-width: 540px) {
+                .pvp-pregame-modal { max-height: calc(100dvh - 24px); }
+            }
         }
     </style>
 </head>
@@ -1512,39 +1591,13 @@
 
         <section id="pvpView" class="hidden" aria-label="Human PvP arena">
             <div class="workspace-grid">
-                <section class="panel-card">
-                    <div class="section-label"><span>Human PvP Room Builder</span><span id="pvpFormatLabel" class="badge-tag">1v1 · 2 PLAYERS</span></div>
-                    <p class="modal-desc">Host a human-only room, share the six-character invite, and take alternating turns narrowing the shared range.</p>
-                    <div class="section-label"><span>1. Match Format</span><span>UP TO 8 PLAYERS</span></div>
-                    <div class="pvp-format-grid" role="group" aria-label="Match format">
-                        <button type="button" class="pvp-format-btn is-active" data-format="1v1"><span>1v1</span><span class="mode-sub">2 PLAYERS</span></button>
-                        <button type="button" class="pvp-format-btn" data-format="2v2"><span>2v2</span><span class="mode-sub">4 PLAYERS</span></button>
-                        <button type="button" class="pvp-format-btn" data-format="3v3"><span>3v3</span><span class="mode-sub">6 PLAYERS</span></button>
-                        <button type="button" class="pvp-format-btn" data-format="custom"><span>CUSTOM</span><span class="mode-sub">1–4 PER TEAM</span></button>
-                    </div>
-                    <div id="customPvpCaps" class="custom-cap-grid hidden">
-                        <label class="stat-box"><span class="stat-title">ALPHA SLOTS (1–4)</span>
-                            <input id="pvpAlphaCap" type="number" min="1" max="4" value="2" class="modal-input">
-                        </label>
-                        <label class="stat-box"><span class="stat-title">OMEGA SLOTS (1–4)</span>
-                            <input id="pvpOmegaCap" type="number" min="1" max="4" value="2" class="modal-input">
-                        </label>
-                    </div>
-                    <div class="section-label"><span>2. Difficulty Tier</span><span>BASE PVP REWARD</span></div>
-                    <div class="tier-grid" role="group" aria-label="PvP difficulty">
-                        <button type="button" class="tier-btn pvp-tier is-active" data-tier="easy"><span class="tier-name">Easy</span><span class="tier-range">0–1,000</span><span class="tier-pts">2.50 PTS</span></button>
-                        <button type="button" class="tier-btn pvp-tier" data-tier="medium"><span class="tier-name">Medium</span><span class="tier-range">0–2,000</span><span class="tier-pts">5.00 PTS</span></button>
-                        <button type="button" class="tier-btn pvp-tier" data-tier="hard"><span class="tier-name">Hard</span><span class="tier-range">0–5,000</span><span class="tier-pts">7.50 PTS</span></button>
-                    </div>
-                    <button type="button" class="btn-primary btn-pvp-accent" id="createPvpRoomBtn" style="width:100%">CREATE PVP ROOM ⚡</button>
-                    <div class="section-label" style="margin-top:18px"><span>Join a Room</span><span>6-CHAR CODE</span></div>
-                    <div class="guess-form-row">
-                        <input id="pvpJoinCode" class="guess-input" maxlength="6" placeholder="ROOM CODE" autocomplete="off">
-                        <button type="button" class="btn-secondary" id="joinPvpRoomBtn">JOIN ROOM</button>
-                    </div>
-                    <div class="modal-error" id="pvpError" role="alert"></div>
+                <section class="panel-card pvp-empty-state" id="pvpEmptyState">
+                    <span class="win-pill">HUMAN-ONLY MATCHMAKING</span>
+                    <h2>READY TO ENTER THE ARENA?</h2>
+                    <p>Create a room or join a friend with a six-character code. Set up your match in the pre-game dialog.</p>
+                    <button type="button" class="btn-primary btn-pvp-accent" id="pvpOpenSetupBtn">SET UP OR JOIN A ROOM ⚡</button>
                 </section>
-                <section class="panel-card">
+                <section class="panel-card hidden" id="pvpRoomPanel">
                     <div class="section-label"><span>PvP Match</span><span id="pvpRoomCodeLabel">NO ROOM</span></div>
                     <div id="pvpRoomStatus" class="pvp-status">Create a room or join with a code to get started.</div>
                     <button type="button" class="copy-mini-btn hidden" id="pvpCopyInviteBtn">COPY INVITE LINK</button>
@@ -1575,6 +1628,47 @@
 
     <!-- CENTERED WATERMARK OUTSIDE ALL CABINETS -->
     <footer class="site-watermark">MADE WITH ❤️ BY ANSH</footer>
+
+    <!-- PvP pre-game setup dialog keeps room controls out of the arena view -->
+    <div class="modal-overlay pvp-pregame-overlay" id="pvpPreGameModal" role="dialog" aria-modal="true" aria-labelledby="pvpPreGameTitle">
+        <div class="modal-box pvp-pregame-modal">
+            <div class="pvp-pregame-header">
+                <div>
+                    <h2 class="modal-title" id="pvpPreGameTitle">SET UP YOUR PVP ARENA</h2>
+                    <p class="modal-desc">Choose your match format and difficulty, then create a room or join with a code.</p>
+                </div>
+                <button type="button" class="pvp-modal-close" id="pvpCloseSetupBtn" aria-label="Close pre-game setup">×</button>
+            </div>
+            <div class="section-label pvp-setup-section"><span>1. Match Format</span><span id="pvpFormatLabel" class="badge-tag">1v1 · 2 PLAYERS</span></div>
+            <div class="pvp-format-grid" role="group" aria-label="Match format">
+                <button type="button" class="pvp-format-btn is-active" data-format="1v1"><span>1v1</span><span class="mode-sub">2 PLAYERS</span></button>
+                <button type="button" class="pvp-format-btn" data-format="2v2"><span>2v2</span><span class="mode-sub">4 PLAYERS</span></button>
+                <button type="button" class="pvp-format-btn" data-format="3v3"><span>3v3</span><span class="mode-sub">6 PLAYERS</span></button>
+                <button type="button" class="pvp-format-btn" data-format="custom"><span>CUSTOM</span><span class="mode-sub">1–4 PER TEAM</span></button>
+            </div>
+            <div id="customPvpCaps" class="custom-cap-grid hidden">
+                <label class="stat-box"><span class="stat-title">ALPHA SLOTS (1–4)</span>
+                    <input id="pvpAlphaCap" type="number" min="1" max="4" value="2" class="modal-input">
+                </label>
+                <label class="stat-box"><span class="stat-title">OMEGA SLOTS (1–4)</span>
+                    <input id="pvpOmegaCap" type="number" min="1" max="4" value="2" class="modal-input">
+                </label>
+            </div>
+            <div class="section-label"><span>2. Difficulty Tier</span><span>BASE PVP REWARD</span></div>
+            <div class="tier-grid" role="group" aria-label="PvP difficulty">
+                <button type="button" class="tier-btn pvp-tier is-active" data-tier="easy"><span class="tier-name">Easy</span><span class="tier-range">0–1,000</span><span class="tier-pts">2.50 PTS</span></button>
+                <button type="button" class="tier-btn pvp-tier" data-tier="medium"><span class="tier-name">Medium</span><span class="tier-range">0–2,000</span><span class="tier-pts">5.00 PTS</span></button>
+                <button type="button" class="tier-btn pvp-tier" data-tier="hard"><span class="tier-name">Hard</span><span class="tier-range">0–5,000</span><span class="tier-pts">7.50 PTS</span></button>
+            </div>
+            <button type="button" class="btn-primary btn-pvp-accent" id="createPvpRoomBtn" style="width:100%">CREATE PVP ROOM ⚡</button>
+            <div class="section-label pvp-setup-section"><span>Join a Room</span><span>6-CHAR CODE</span></div>
+            <div class="guess-form-row">
+                <input id="pvpJoinCode" class="guess-input" maxlength="6" placeholder="ROOM CODE" autocomplete="off">
+                <button type="button" class="btn-secondary" id="joinPvpRoomBtn">JOIN ROOM</button>
+            </div>
+            <div class="modal-error" id="pvpError" role="alert"></div>
+        </div>
+    </div>
 
     <!-- PvP room creation dialog -->
     <div class="modal-overlay" id="pvpRoomCreatedModal" role="dialog" aria-modal="true" aria-labelledby="pvpRoomCreatedTitle">
@@ -2384,6 +2478,7 @@
                             setPvpRoomUrl(code);
                             pvpError("");
                             pvpSetRoom(room, code);
+                            closePvpPreGameModal(false);
                             openPvpRoomCreatedModal(code);
                         });
                     }).catch(function (error) {
@@ -2406,6 +2501,7 @@
                             pvpState.roomCode = code;
                             setPvpRoomUrl(code);
                             pvpError("");
+                            closePvpPreGameModal(false);
                             refreshPvpRoom();
                             return;
                         }
@@ -2429,6 +2525,7 @@
                             pvpState.roomCode = code;
                             setPvpRoomUrl(code);
                             pvpError("");
+                            closePvpPreGameModal(false);
                             refreshPvpRoom();
                         });
                     }).catch(function (error) {
@@ -2444,13 +2541,19 @@
                     var room = pvpState.room;
                     var actions = document.getElementById("pvpRoomActions");
                     var message = document.getElementById("pvpRoomStatus");
+                    var roomPanel = document.getElementById("pvpRoomPanel");
+                    var emptyState = document.getElementById("pvpEmptyState");
                     if (!room) {
                         if (actions) actions.classList.add("hidden");
+                        if (roomPanel) roomPanel.classList.add("hidden");
+                        if (emptyState) emptyState.classList.remove("hidden");
                         if (message) message.textContent = "Create a room or join with a code to get started.";
                         var codeLabel = document.getElementById("pvpRoomCodeLabel");
                         if (codeLabel) codeLabel.textContent = "NO ROOM";
                         return;
                     }
+                    if (roomPanel) roomPanel.classList.remove("hidden");
+                    if (emptyState) emptyState.classList.add("hidden");
                     if (actions) actions.classList.remove("hidden");
                     var players = pvpPlayers(room);
                     var me = currentPvpUserId();
@@ -2666,6 +2769,24 @@
                             : window.location.pathname;
                         window.history.replaceState(null, "", next);
                     } catch (e) {}
+                }
+
+                function openPvpPreGameModal() {
+                    var errorNode = document.getElementById("pvpError");
+                    if (errorNode) errorNode.textContent = "";
+                    var modal = document.getElementById("pvpPreGameModal");
+                    if (modal) modal.classList.add("is-open");
+                    window.setTimeout(function () {
+                        var formatButton = document.querySelector(".pvp-format-btn.is-active");
+                        if (formatButton) formatButton.focus();
+                    }, 30);
+                }
+
+                function closePvpPreGameModal(restoreFocus) {
+                    var modal = document.getElementById("pvpPreGameModal");
+                    if (modal) modal.classList.remove("is-open");
+                    var trigger = document.getElementById("pvpOpenSetupBtn");
+                    if (restoreFocus !== false && trigger && !trigger.classList.contains("hidden")) trigger.focus();
                 }
 
                 function openPvpRoomCreatedModal(code) {
@@ -3414,6 +3535,14 @@
                     document.getElementById("navPvpBtn").classList.add("is-active");
                     document.getElementById("navSoloBtn").classList.remove("is-active");
                     refreshPvpRoom();
+                    if (!pvpState.roomCode) openPvpPreGameModal();
+                });
+                document.getElementById("pvpOpenSetupBtn").addEventListener("click", openPvpPreGameModal);
+                document.getElementById("pvpCloseSetupBtn").addEventListener("click", function () {
+                    closePvpPreGameModal();
+                });
+                document.getElementById("pvpPreGameModal").addEventListener("click", function (event) {
+                    if (event.target === this) closePvpPreGameModal();
                 });
                 var pvpFormatButtons = document.querySelectorAll(".pvp-format-btn");
                 for (var pf = 0; pf < pvpFormatButtons.length; pf++) {
@@ -3485,6 +3614,9 @@
                 document.addEventListener("keydown", function (e) {
                     if (e.key === "Escape" && document.getElementById("pvpRoomCreatedModal").classList.contains("is-open")) {
                         closePvpRoomCreatedModal();
+                    }
+                    if (e.key === "Escape" && document.getElementById("pvpPreGameModal").classList.contains("is-open")) {
+                        closePvpPreGameModal();
                     }
                     if (e.key === "Enter" && dom.winModal.classList.contains("is-open")) {
                         e.preventDefault();
