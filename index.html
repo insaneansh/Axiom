@@ -35,7 +35,9 @@
             --danger: #f43f5e;
             --shadow-card: 0 18px 42px -12px rgba(3, 2, 10, 0.78), 0 0 0 1px var(--border-subtle);
             --modal-backdrop: rgba(5, 4, 14, 0.82);
-            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --omega-accent: #f43f5e;
+            --omega-glow: rgba(244, 63, 94, 0.34);
             --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
         }
 
@@ -63,6 +65,8 @@
             --success: #059669;
             --warning: #d97706;
             --danger: #e11d48;
+            --omega-accent: #e11d48;
+            --omega-glow: rgba(225, 29, 72, 0.20);
             --shadow-card: 0 14px 34px -10px rgba(34, 24, 74, 0.12), 0 0 0 1px var(--border-subtle);
             --modal-backdrop: rgba(24, 20, 44, 0.58);
         }
@@ -1063,6 +1067,7 @@
             border-radius: 12px;
             background: var(--bg-input);
             border: 1px solid var(--border-subtle);
+            font-family: var(--font-sans);
         }
 
         .hidden {
@@ -1075,7 +1080,42 @@
             border-radius: 9px;
             background: transparent;
             color: var(--text-muted);
+            font-family: var(--font-sans);
             font-weight: 800;
+            transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+        }
+
+        .nav-pill:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-pill.pvp-pill.is-active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--omega-accent));
+            box-shadow: 0 6px 16px -4px var(--omega-glow);
+            color: #fff;
+        }
+
+        .live-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            margin-right: 1px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 9px rgba(16, 185, 129, 0.6);
+        }
+
+        .mode-sub {
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .btn-compact {
+            height: 42px;
+            border-radius: 12px;
         }
 
         .nav-pill.is-active {
@@ -1087,27 +1127,47 @@
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
-            margin: 12px 0;
+            margin: 12px 0 15px;
         }
 
         .pvp-format-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
             min-height: 58px;
+            padding: 9px 6px;
             border: 1px solid var(--border-subtle);
             border-radius: 12px;
             background: var(--bg-pill);
             color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 13px;
             font-weight: 900;
+            letter-spacing: 0.05em;
+            transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .pvp-format-btn:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
         }
 
         .pvp-format-btn.is-active {
-            border-color: var(--accent-primary);
+            border-color: var(--omega-accent);
             color: var(--text-primary);
-            background: var(--bg-row-me);
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.26), rgba(244, 63, 94, 0.18));
+            box-shadow: 0 0 18px -5px var(--omega-glow);
+        }
+
+        body.light-mode .pvp-format-btn.is-active {
+            background: linear-gradient(135deg, rgba(109, 40, 217, 0.14), rgba(225, 29, 72, 0.10));
         }
 
         .btn-pvp-accent {
-            background: linear-gradient(135deg, var(--accent-primary), #e11d48);
-            box-shadow: 0 10px 24px -6px var(--accent-glow);
+            background: linear-gradient(135deg, var(--accent-primary), var(--omega-accent));
+            box-shadow: 0 10px 24px -6px var(--omega-glow);
         }
 
         .btn-danger-outline {
@@ -1115,14 +1175,42 @@
             color: var(--danger);
         }
 
+        .pvp-tier {
+            font-family: var(--font-sans);
+        }
+
         .copy-mini-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             padding: 7px 10px;
             border: 1px solid var(--border-strong);
             border-radius: 9px;
             background: var(--bg-elevated);
             color: var(--text-primary);
+            font-family: var(--font-sans);
             font-size: 11px;
             font-weight: 800;
+            letter-spacing: 0.04em;
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .copy-mini-btn:hover:not(:disabled) {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .copy-mini-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .copy-mini-btn.is-copied {
+            border-color: var(--success);
+            background: var(--success);
+            color: #fff;
         }
 
         .custom-cap-grid {
@@ -1150,9 +1238,22 @@
             background: var(--bg-elevated);
         }
 
+        .pvp-team:first-child {
+            border-color: rgba(56, 189, 248, 0.48);
+            box-shadow: inset 0 0 24px -12px var(--cyan-glow);
+        }
+
+        .pvp-team:last-child {
+            border-color: rgba(244, 63, 94, 0.48);
+            box-shadow: inset 0 0 24px -12px var(--omega-glow);
+        }
+
         .pvp-team h3 {
             margin-bottom: 8px;
             font-size: 13px;
+            font-family: var(--font-mono);
+            letter-spacing: 0.07em;
+            color: var(--text-primary);
         }
 
         .pvp-player {
@@ -1160,20 +1261,86 @@
             margin-top: 6px;
             border-radius: 9px;
             background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
             font-size: 12px;
             font-weight: 700;
+            font-family: var(--font-sans);
         }
 
         .pvp-status {
-            min-height: 40px;
-            margin: 10px 0;
+            min-height: 48px;
+            margin: 10px 0 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 13px;
+            background: var(--bg-elevated);
             color: var(--text-secondary);
             font-size: 13px;
+            font-weight: 700;
+            line-height: 1.45;
+            font-family: var(--font-sans);
+        }
+
+        .pvp-created-room-hero {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .pvp-created-room-code {
+            display: block;
+            margin: 13px 0;
+            color: var(--accent-cyan);
+            font-family: var(--font-mono);
+            font-size: clamp(29px, 8vw, 38px);
+            font-weight: 900;
+            letter-spacing: 0.22em;
+            text-shadow: 0 0 22px var(--cyan-glow);
+        }
+
+        body.light-mode .pvp-created-room-code {
+            color: var(--accent-primary);
+        }
+
+        .pvp-created-share-box {
+            margin: 12px 0;
+            padding: 11px 12px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            background: var(--bg-elevated);
+        }
+
+        .pvp-created-share-label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .pvp-created-link {
+            display: block;
+            overflow: hidden;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pvp-created-modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+            margin-top: 14px;
         }
 
         @media (max-width: 540px) {
             .pvp-format-grid { grid-template-columns: repeat(2, 1fr); }
             .pvp-roster { grid-template-columns: 1fr; }
+            .pvp-created-modal-actions { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -1215,7 +1382,7 @@
 
             <nav class="page-nav" aria-label="Game mode">
                 <button type="button" class="nav-pill is-active" id="navSoloBtn">SOLO ARCADE</button>
-                <button type="button" class="nav-pill" id="navPvpBtn">PVP ARENA ⚔️</button>
+                <button type="button" class="nav-pill pvp-pill" id="navPvpBtn"><span class="live-dot"></span>PVP ARENA ⚔️</button>
             </nav>
 
             <div class="header-controls">
@@ -1346,28 +1513,30 @@
         <section id="pvpView" class="hidden" aria-label="Human PvP arena">
             <div class="workspace-grid">
                 <section class="panel-card">
-                    <div class="section-label"><span>Human PvP Room Builder</span><span id="pvpFormatLabel">1v1</span></div>
-                    <p class="modal-desc">Create a room and share its six-character code. Players take alternating turns to narrow the shared range.</p>
+                    <div class="section-label"><span>Human PvP Room Builder</span><span id="pvpFormatLabel" class="badge-tag">1v1 · 2 PLAYERS</span></div>
+                    <p class="modal-desc">Host a human-only room, share the six-character invite, and take alternating turns narrowing the shared range.</p>
+                    <div class="section-label"><span>1. Match Format</span><span>UP TO 8 PLAYERS</span></div>
                     <div class="pvp-format-grid" role="group" aria-label="Match format">
-                        <button type="button" class="pvp-format-btn is-active" data-format="1v1">1v1</button>
-                        <button type="button" class="pvp-format-btn" data-format="2v2">2v2</button>
-                        <button type="button" class="pvp-format-btn" data-format="3v3">3v3</button>
-                        <button type="button" class="pvp-format-btn" data-format="custom">CUSTOM</button>
+                        <button type="button" class="pvp-format-btn is-active" data-format="1v1"><span>1v1</span><span class="mode-sub">2 PLAYERS</span></button>
+                        <button type="button" class="pvp-format-btn" data-format="2v2"><span>2v2</span><span class="mode-sub">4 PLAYERS</span></button>
+                        <button type="button" class="pvp-format-btn" data-format="3v3"><span>3v3</span><span class="mode-sub">6 PLAYERS</span></button>
+                        <button type="button" class="pvp-format-btn" data-format="custom"><span>CUSTOM</span><span class="mode-sub">1–4 PER TEAM</span></button>
                     </div>
                     <div id="customPvpCaps" class="custom-cap-grid hidden">
-                        <label class="stat-box">Alpha players
+                        <label class="stat-box"><span class="stat-title">ALPHA SLOTS (1–4)</span>
                             <input id="pvpAlphaCap" type="number" min="1" max="4" value="2" class="modal-input">
                         </label>
-                        <label class="stat-box">Omega players
+                        <label class="stat-box"><span class="stat-title">OMEGA SLOTS (1–4)</span>
                             <input id="pvpOmegaCap" type="number" min="1" max="4" value="2" class="modal-input">
                         </label>
                     </div>
+                    <div class="section-label"><span>2. Difficulty Tier</span><span>BASE PVP REWARD</span></div>
                     <div class="tier-grid" role="group" aria-label="PvP difficulty">
-                        <button type="button" class="tier-btn pvp-tier is-active" data-tier="easy">Easy · 0–1,000</button>
-                        <button type="button" class="tier-btn pvp-tier" data-tier="medium">Medium · 0–2,000</button>
-                        <button type="button" class="tier-btn pvp-tier" data-tier="hard">Hard · 0–5,000</button>
+                        <button type="button" class="tier-btn pvp-tier is-active" data-tier="easy"><span class="tier-name">Easy</span><span class="tier-range">0–1,000</span><span class="tier-pts">2.50 PTS</span></button>
+                        <button type="button" class="tier-btn pvp-tier" data-tier="medium"><span class="tier-name">Medium</span><span class="tier-range">0–2,000</span><span class="tier-pts">5.00 PTS</span></button>
+                        <button type="button" class="tier-btn pvp-tier" data-tier="hard"><span class="tier-name">Hard</span><span class="tier-range">0–5,000</span><span class="tier-pts">7.50 PTS</span></button>
                     </div>
-                    <button type="button" class="btn-primary btn-pvp-accent" id="createPvpRoomBtn" style="width:100%">CREATE ROOM</button>
+                    <button type="button" class="btn-primary btn-pvp-accent" id="createPvpRoomBtn" style="width:100%">CREATE PVP ROOM ⚡</button>
                     <div class="section-label" style="margin-top:18px"><span>Join a Room</span><span>6-CHAR CODE</span></div>
                     <div class="guess-form-row">
                         <input id="pvpJoinCode" class="guess-input" maxlength="6" placeholder="ROOM CODE" autocomplete="off">
@@ -1406,6 +1575,30 @@
 
     <!-- CENTERED WATERMARK OUTSIDE ALL CABINETS -->
     <footer class="site-watermark">MADE WITH ❤️ BY ANSH</footer>
+
+    <!-- PvP room creation dialog -->
+    <div class="modal-overlay" id="pvpRoomCreatedModal" role="dialog" aria-modal="true" aria-labelledby="pvpRoomCreatedTitle">
+        <div class="modal-box">
+            <div class="pvp-created-room-hero">
+                <span class="win-pill">ROOM CREATED · HUMAN-ONLY</span>
+                <h2 class="modal-title" id="pvpRoomCreatedTitle">YOUR ARENA IS READY</h2>
+                <p class="modal-desc">Share this code or the invite link so your opponents can join the lobby.</p>
+                <span class="pvp-created-room-code" id="pvpCreatedRoomCode">------</span>
+            </div>
+            <div class="pvp-created-share-box">
+                <span class="pvp-created-share-label">Shareable Invite Link</span>
+                <span class="pvp-created-link" id="pvpCreatedRoomLink">Preparing link…</span>
+            </div>
+            <div class="pvp-created-modal-actions">
+                <button type="button" class="btn-secondary btn-compact" id="pvpCopyRoomCodeBtn">COPY ROOM CODE</button>
+                <button type="button" class="btn-secondary btn-compact" id="pvpCopyRoomLinkBtn">COPY INVITE LINK</button>
+            </div>
+            <div class="modal-error" id="pvpRoomCreatedError" role="status" aria-live="polite"></div>
+            <div class="modal-actions" style="margin-top:10px">
+                <button type="button" class="btn-primary btn-pvp-accent" id="pvpEnterRoomBtn">ENTER ROOM LOBBY →</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ==========================================================================
          DIALOG 1: NAME LOGIN / CHANGE NAME MODAL
@@ -2190,7 +2383,8 @@
                             pvpState.lastCreditedMatch = null;
                             setPvpRoomUrl(code);
                             pvpError("");
-                            refreshPvpRoom();
+                            pvpSetRoom(room, code);
+                            openPvpRoomCreatedModal(code);
                         });
                     }).catch(function (error) {
                         pvpError("Could not create room: " + error.message);
@@ -2474,18 +2668,72 @@
                     } catch (e) {}
                 }
 
+                function openPvpRoomCreatedModal(code) {
+                    var invite = window.location.origin + window.location.pathname +
+                        "?room=" + encodeURIComponent(code) + "#pvp";
+                    var codeNode = document.getElementById("pvpCreatedRoomCode");
+                    var linkNode = document.getElementById("pvpCreatedRoomLink");
+                    if (codeNode) codeNode.textContent = code;
+                    if (linkNode) linkNode.textContent = invite;
+                    var modal = document.getElementById("pvpRoomCreatedModal");
+                    if (modal) modal.classList.add("is-open");
+                    window.setTimeout(function () {
+                        var copyButton = document.getElementById("pvpCopyRoomCodeBtn");
+                        if (copyButton) copyButton.focus();
+                    }, 30);
+                }
+
+                function closePvpRoomCreatedModal() {
+                    var modal = document.getElementById("pvpRoomCreatedModal");
+                    if (modal) modal.classList.remove("is-open");
+                    var lobbyButton = document.getElementById("pvpStartBtn");
+                    if (lobbyButton) lobbyButton.focus();
+                }
+
+                function copyPvpText(text, button, defaultLabel, errorId) {
+                    function showError() {
+                        var errorNode = document.getElementById(errorId || "pvpError");
+                        if (errorNode) errorNode.textContent = "Could not copy to clipboard. Select and copy the text instead.";
+                    }
+
+                    function markCopied() {
+                        if (!button) return;
+                        button.textContent = "COPIED ✓";
+                        button.classList.add("is-copied");
+                        window.setTimeout(function () {
+                            button.textContent = defaultLabel;
+                            button.classList.remove("is-copied");
+                        }, 1500);
+                    }
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(markCopied).catch(showError);
+                        return;
+                    }
+
+                    var textarea = document.createElement("textarea");
+                    textarea.value = text;
+                    textarea.setAttribute("readonly", "");
+                    textarea.style.position = "fixed";
+                    textarea.style.left = "-9999px";
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    var copied = false;
+                    try {
+                        copied = document.execCommand("copy");
+                    } catch (error) {
+                        copied = false;
+                    }
+                    document.body.removeChild(textarea);
+                    if (copied) markCopied();
+                    else showError();
+                }
+
                 function copyPvpInvite() {
                     if (!pvpState.roomCode) return;
                     var invite = window.location.origin + window.location.pathname +
                         "?room=" + encodeURIComponent(pvpState.roomCode) + "#pvp";
-                    var btn = document.getElementById("pvpCopyInviteBtn");
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(invite).then(function () {
-                            if (btn) btn.textContent = "COPIED ✓";
-                        }).catch(function () { pvpError("Could not copy the invite link."); });
-                    } else {
-                        pvpError("Clipboard access is unavailable in this browser.");
-                    }
+                    copyPvpText(invite, document.getElementById("pvpCopyInviteBtn"), "COPY INVITE LINK");
                 }
 
                 /* ------------------------------------------------------------------
@@ -3212,6 +3460,22 @@
                 document.getElementById("pvpSwitchTeamBtn").addEventListener("click", switchPvpTeam);
                 document.getElementById("pvpLeaveBtn").addEventListener("click", leavePvpRoom);
                 document.getElementById("pvpCopyInviteBtn").addEventListener("click", copyPvpInvite);
+                document.getElementById("pvpCopyRoomCodeBtn").addEventListener("click", function () {
+                    if (pvpState.roomCode) {
+                        copyPvpText(pvpState.roomCode, this, "COPY ROOM CODE", "pvpRoomCreatedError");
+                    }
+                });
+                document.getElementById("pvpCopyRoomLinkBtn").addEventListener("click", function () {
+                    if (pvpState.roomCode) {
+                        var invite = window.location.origin + window.location.pathname +
+                            "?room=" + encodeURIComponent(pvpState.roomCode) + "#pvp";
+                        copyPvpText(invite, this, "COPY INVITE LINK", "pvpRoomCreatedError");
+                    }
+                });
+                document.getElementById("pvpEnterRoomBtn").addEventListener("click", closePvpRoomCreatedModal);
+                document.getElementById("pvpRoomCreatedModal").addEventListener("click", function (event) {
+                    if (event.target === this) closePvpRoomCreatedModal();
+                });
                 if (pvpChannel) {
                     pvpChannel.onmessage = function (event) {
                         if (event && event.data && event.data.code === pvpState.roomCode) refreshPvpRoom();
@@ -3219,6 +3483,9 @@
                 }
 
                 document.addEventListener("keydown", function (e) {
+                    if (e.key === "Escape" && document.getElementById("pvpRoomCreatedModal").classList.contains("is-open")) {
+                        closePvpRoomCreatedModal();
+                    }
                     if (e.key === "Enter" && dom.winModal.classList.contains("is-open")) {
                         e.preventDefault();
                         closeWinModalAndNext();
