@@ -1281,6 +1281,465 @@
             font-family: var(--font-sans);
         }
 
+        .pvp-hub-grid {
+            display: grid;
+            grid-template-columns: 1.18fr 0.82fr;
+            gap: 14px;
+            align-items: start;
+        }
+
+        .preset-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .mode-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-width: 0;
+            padding: 10px 6px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 13px;
+            background: var(--bg-pill);
+            color: var(--text-secondary);
+            transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .mode-card:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+        }
+
+        .mode-card.is-active {
+            border-color: var(--omega-accent);
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.30), rgba(244, 63, 94, 0.22));
+            color: var(--text-primary);
+            box-shadow: 0 0 18px -4px var(--omega-glow);
+        }
+
+        body.light-mode .mode-card.is-active {
+            background: linear-gradient(135deg, rgba(109, 40, 217, 0.15), rgba(225, 29, 72, 0.12));
+        }
+
+        .mode-title {
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+        }
+
+        .mode-card .mode-sub {
+            font-size: 9.5px;
+            text-align: center;
+        }
+
+        .cap-stepper-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 13px;
+            background: var(--bg-elevated);
+        }
+
+        .cap-stepper-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stepper-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .stepper-btn:hover:not(:disabled) {
+            background: var(--accent-primary);
+            color: #fff;
+        }
+
+        .stepper-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .stepper-val {
+            min-width: 18px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .code-input-uppercase {
+            width: 100%;
+            height: 52px;
+            margin-bottom: 10px;
+            padding: 0 16px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            outline: none;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 0.28em;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .code-input-uppercase:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px var(--cyan-glow);
+        }
+
+        .share-banner {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 11px;
+            margin-bottom: 14px;
+            padding: 13px;
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+            background: var(--bg-elevated);
+        }
+
+        .share-box {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            gap: 5px;
+            padding: 9px 12px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            background: var(--bg-input);
+        }
+
+        .share-box-label {
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .share-box-row {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .room-code-display {
+            color: var(--accent-cyan);
+            font-family: var(--font-mono);
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: 0.2em;
+        }
+
+        body.light-mode .room-code-display {
+            color: var(--accent-primary);
+        }
+
+        .room-link-display {
+            overflow: hidden;
+            max-width: 100%;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .teams-arena-grid,
+        .pvp-live-scoreboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .team-column {
+            min-width: 0;
+            padding: 13px;
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 16px;
+            background: var(--bg-elevated);
+        }
+
+        .team-column.team-alpha {
+            border-color: rgba(56, 189, 248, 0.48);
+            box-shadow: inset 0 0 24px -12px var(--cyan-glow);
+        }
+
+        .team-column.team-omega {
+            border-color: rgba(244, 63, 94, 0.48);
+            box-shadow: inset 0 0 24px -12px var(--omega-glow);
+        }
+
+        .team-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 9px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .team-badge-alpha,
+        .team-badge-omega {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+        }
+
+        .team-badge-alpha { color: var(--accent-cyan); }
+        .team-badge-omega { color: var(--omega-accent); }
+        body.light-mode .team-badge-alpha { color: #0284c7; }
+
+        .roster-slots {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .roster-slot {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 11px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            background: var(--bg-input);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .roster-slot.is-empty {
+            border-style: dashed;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .slot-tags {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .slot-tag {
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .tag-host {
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .lobby-controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .lobby-left-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .turn-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            background: var(--bg-elevated);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+        }
+
+        .turn-banner.is-your-turn {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.14);
+            box-shadow: 0 0 20px -6px rgba(16, 185, 129, 0.5);
+        }
+
+        .turn-banner.is-waiting {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, 0.11);
+            color: var(--text-secondary);
+        }
+
+        .pvp-racer-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 9px 11px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            background: var(--bg-input);
+        }
+
+        .pvp-racer-row.is-active-turn {
+            border-color: var(--accent-cyan);
+            background: rgba(34, 211, 238, 0.12);
+            box-shadow: 0 0 14px -4px var(--cyan-glow);
+        }
+
+        .pvp-racer-row.is-solved {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.14);
+        }
+
+        .pvp-racer-top,
+        .pvp-racer-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .pvp-racer-top { font-size: 12px; font-weight: 800; }
+        .pvp-racer-meta { color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; }
+
+        .pvp-feed-box {
+            display: flex;
+            max-height: 150px;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+            padding: 10px 12px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            background: var(--bg-input);
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        .feed-line { color: var(--text-secondary); }
+        .feed-line.feed-win { color: var(--success); font-weight: 800; }
+
+        .intense-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(244, 63, 94, 0.26));
+            color: #fbbf24;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+        }
+
+        .pvp-stake-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 9px 13px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .pvp-bonus-banner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 12px;
+            padding: 9px 12px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 13px;
+            background: var(--bg-elevated);
+            text-align: center;
+        }
+
+        .pvp-bonus-banner.is-intense {
+            border-color: rgba(245, 158, 11, 0.55);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(244, 63, 94, 0.16));
+        }
+
+        .pvp-bonus-sub {
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .pvp-results-table {
+            display: flex;
+            max-height: 165px;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+            margin-bottom: 14px;
+        }
+
+        .pvp-result-row {
+            display: grid;
+            grid-template-columns: 32px minmax(0, 1fr) 72px 72px;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            background: var(--bg-elevated);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
         .pvp-created-room-hero {
             text-align: center;
             margin-bottom: 16px;
@@ -1340,7 +1799,22 @@
         @media (max-width: 540px) {
             .pvp-format-grid { grid-template-columns: repeat(2, 1fr); }
             .pvp-roster { grid-template-columns: 1fr; }
+            .preset-grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .custom-cap-grid { grid-template-columns: 1fr; }
             .pvp-created-modal-actions { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 900px) {
+            .pvp-hub-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 760px) {
+            .share-banner { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 720px) {
+            .teams-arena-grid,
+            .pvp-live-scoreboard { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -1511,91 +1985,234 @@
         </main>
 
         <section id="pvpView" class="hidden" aria-label="Human PvP arena">
-            <div class="workspace-grid">
-                <section class="panel-card">
-                    <div class="section-label"><span>PvP Match</span><span id="pvpFormatLabel" class="badge-tag">1v1 · 2 PLAYERS</span></div>
-                    <p class="modal-desc">Host a human-only room, share the six-character invite, and take alternating turns narrowing the shared range.</p>
-                    <div class="section-label"><span>1. Match Format</span><span>UP TO 8 PLAYERS</span></div>
-                    <div class="pvp-format-grid" role="group" aria-label="Match format">
-                        <button type="button" class="pvp-format-btn is-active" data-format="1v1"><span>1v1</span><span class="mode-sub">2 PLAYERS</span></button>
-                        <button type="button" class="pvp-format-btn" data-format="2v2"><span>2v2</span><span class="mode-sub">4 PLAYERS</span></button>
-                        <button type="button" class="pvp-format-btn" data-format="3v3"><span>3v3</span><span class="mode-sub">6 PLAYERS</span></button>
-                        <button type="button" class="pvp-format-btn" data-format="custom"><span>CUSTOM</span><span class="mode-sub">1–4 PER TEAM</span></button>
+            <div id="pvpError" class="modal-error" role="alert" aria-live="polite"></div>
+            <div id="pvpHubSection" class="pvp-hub-grid">
+                <section class="panel-card" aria-label="Create PvP Room">
+                    <div class="section-label">
+                        <span>PvP Match</span>
+                        <span id="pvpBuilderSummaryBadge" class="badge-tag">1v1 · 2 PLAYERS MAX</span>
                     </div>
-                    <div id="customPvpCaps" class="custom-cap-grid hidden">
-                        <label class="stat-box"><span class="stat-title">ALPHA SLOTS (1–4)</span>
-                            <input id="pvpAlphaCap" type="number" min="1" max="4" value="2" class="modal-input">
-                        </label>
-                        <label class="stat-box"><span class="stat-title">OMEGA SLOTS (1–4)</span>
-                            <input id="pvpOmegaCap" type="number" min="1" max="4" value="2" class="modal-input">
-                        </label>
+                    <div class="section-label" style="margin-top:4px">
+                        <span>1. Match Format</span>
+                        <span>1v1 · 2v2 · 3v3 · CUSTOM</span>
                     </div>
-                    <div class="section-label"><span>2. Difficulty Tier</span><span>BASE PVP REWARD</span></div>
+                    <div class="preset-grid-4" role="group" aria-label="PvP match format">
+                        <button type="button" class="mode-card preset-card is-active" data-preset="1v1">
+                            <span class="mode-title">1v1</span><span class="mode-sub">Alpha 1 · Omega 1 (2P)</span>
+                        </button>
+                        <button type="button" class="mode-card preset-card" data-preset="2v2">
+                            <span class="mode-title">2v2</span><span class="mode-sub">Alpha 2 · Omega 2 (4P)</span>
+                        </button>
+                        <button type="button" class="mode-card preset-card" data-preset="3v3">
+                            <span class="mode-title">3v3</span><span class="mode-sub">Alpha 3 · Omega 3 (6P)</span>
+                        </button>
+                        <button type="button" class="mode-card preset-card" data-preset="custom">
+                            <span class="mode-title">CUSTOM</span><span class="mode-sub">1–4 Per Side (Max 8P)</span>
+                        </button>
+                    </div>
+
+                    <div id="customSlotBuilderWrap" class="hidden">
+                        <div class="section-label">
+                            <span>2. Custom Team Slots (1–4 Each)</span>
+                            <span id="pvpCustomTotalTag" style="color:var(--accent-cyan)">TOTAL: 4 PLAYERS</span>
+                        </div>
+                        <div class="custom-cap-grid">
+                            <div class="cap-stepper-box">
+                                <span class="team-badge-alpha">ALPHA SLOTS</span>
+                                <div class="cap-stepper-controls">
+                                    <button type="button" id="setupAlphaMinusBtn" class="stepper-btn" aria-label="Decrease Alpha slots">−</button>
+                                    <span class="stepper-val" id="setupAlphaVal">2</span>
+                                    <button type="button" id="setupAlphaPlusBtn" class="stepper-btn" aria-label="Increase Alpha slots">+</button>
+                                </div>
+                            </div>
+                            <div class="cap-stepper-box">
+                                <span class="team-badge-omega">OMEGA SLOTS</span>
+                                <div class="cap-stepper-controls">
+                                    <button type="button" id="setupOmegaMinusBtn" class="stepper-btn" aria-label="Decrease Omega slots">−</button>
+                                    <span class="stepper-val" id="setupOmegaVal">2</span>
+                                    <button type="button" id="setupOmegaPlusBtn" class="stepper-btn" aria-label="Increase Omega slots">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-label">
+                        <span id="pvpDifficultyStepLabel">2. Difficulty Tier</span>
+                    </div>
                     <div class="tier-grid" role="group" aria-label="PvP difficulty">
-                        <button type="button" class="tier-btn pvp-tier is-active" data-tier="easy"><span class="tier-name">Easy</span><span class="tier-range">0–1,000</span><span class="tier-pts">2.50 PTS</span></button>
-                        <button type="button" class="tier-btn pvp-tier" data-tier="medium"><span class="tier-name">Medium</span><span class="tier-range">0–2,000</span><span class="tier-pts">5.00 PTS</span></button>
-                        <button type="button" class="tier-btn pvp-tier" data-tier="hard"><span class="tier-name">Hard</span><span class="tier-range">0–5,000</span><span class="tier-pts">7.50 PTS</span></button>
+                        <button type="button" class="tier-btn pvp-tier-btn is-active" data-pvp-tier="easy">
+                            <span class="tier-name">Easy</span><span class="tier-range">0 – 1,000</span><span class="tier-pts">Base 2.50 PTS</span>
+                        </button>
+                        <button type="button" class="tier-btn pvp-tier-btn" data-pvp-tier="medium">
+                            <span class="tier-name">Medium</span><span class="tier-range">0 – 2,000</span><span class="tier-pts">Base 5.00 PTS</span>
+                        </button>
+                        <button type="button" class="tier-btn pvp-tier-btn" data-pvp-tier="hard">
+                            <span class="tier-name">Hard</span><span class="tier-range">0 – 5,000</span><span class="tier-pts">Base 7.50 PTS</span>
+                        </button>
                     </div>
-                    <button type="button" class="btn-primary btn-pvp-accent" id="createPvpRoomBtn" style="width:100%">CREATE PVP ROOM ⚡</button>
-                    <div class="section-label" style="margin-top:18px"><span>Join a Room</span><span>6-CHAR CODE</span></div>
-                    <div class="guess-form-row">
-                        <input id="pvpJoinCode" class="guess-input" maxlength="6" placeholder="ROOM CODE" autocomplete="off">
-                        <button type="button" class="btn-secondary" id="joinPvpRoomBtn">JOIN ROOM</button>
-                    </div>
-                    <div class="modal-error" id="pvpError" role="alert"></div>
+                    <button type="button" id="createRoomBtn" class="btn-primary btn-pvp-accent" style="width:100%">CREATE ROOM ⚡</button>
+                    <div class="modal-error" id="createRoomError" role="alert"></div>
                 </section>
-                <section class="panel-card">
-                    <div class="section-label"><span>PvP Match</span><span id="pvpRoomCodeLabel">NO ROOM</span></div>
-                    <div id="pvpRoomStatus" class="pvp-status">Create a room or join with a code to get started.</div>
-                    <button type="button" class="copy-mini-btn hidden" id="pvpCopyInviteBtn">COPY INVITE LINK</button>
-                    <div id="pvpRoomActions" class="hidden">
-                        <div class="pvp-roster">
-                            <div class="pvp-team"><h3>TEAM ALPHA 🔵</h3><div id="pvpAlphaRoster"></div></div>
-                            <div class="pvp-team"><h3>TEAM OMEGA 🔴</h3><div id="pvpOmegaRoster"></div></div>
-                        </div>
-                        <div class="telemetry-grid">
-                            <div class="stat-box"><span class="stat-title">Turn</span><span class="stat-value" id="pvpTurnValue">0</span></div>
-                            <div class="stat-box"><span class="stat-title">Shared Range</span><span class="stat-value cyan-accent" id="pvpRangeValue">0–1,000</span></div>
-                        </div>
-                        <div class="guess-form-row">
-                            <input id="pvpGuessInput" type="number" class="guess-input" placeholder="Your guess" inputmode="numeric">
-                            <button type="button" id="pvpGuessBtn" class="btn-primary btn-pvp-accent">GUESS</button>
-                        </div>
-                        <div class="guess-form-row">
-                            <button type="button" class="btn-secondary" id="pvpSwitchTeamBtn">SWITCH TEAM</button>
-                            <button type="button" class="btn-secondary" id="pvpStartBtn">START MATCH</button>
-                            <button type="button" class="btn-secondary btn-danger-outline" id="pvpLeaveBtn">LEAVE ROOM</button>
-                        </div>
-                        <div class="history-strip" id="pvpFeed"></div>
+
+                <aside class="panel-card" aria-label="Join PvP Room">
+                    <div class="section-label"><span>Join Room</span><span>6-CHAR CODE</span></div>
+                    <p class="modal-desc" style="margin-bottom:12px">
+                        Enter a 6-character Room Code shared by a host, or open a direct invite link (<code>?room=XXXXXX#pvp</code>) to auto-join.
+                    </p>
+                    <input type="text" id="joinCodeInput" class="code-input-uppercase" maxlength="6" placeholder="AX7K9P" autocomplete="off">
+                    <div class="modal-error" id="joinRoomError" role="alert"></div>
+                    <button type="button" id="joinRoomBtn" class="btn-primary" style="width:100%;margin-bottom:12px">JOIN ROOM 🚪</button>
+                    <div class="stat-box" style="gap:5px">
+                        <span class="stat-title">Arena Rules &amp; 2X Intense Multipliers</span>
+                        <span style="font-size:12px;color:var(--text-secondary);line-height:1.48">
+                            • <strong>Human-Only Lobbies:</strong> Host 1v1 (2P), 2v2 (4P), 3v3 (6P), or Custom squad splits via Room Code or Invite Link.<br>
+                            • <strong>One-At-A-Time Turns:</strong> Joined players alternate strictly one turn at a time narrowing the shared range.<br>
+                            • <strong>🔥 2X Intense Session:</strong> Triggers automatically on 6+ player showdowns, outnumbered underdog wins, photo-finishes, or 10+ turn marathons!
+                        </span>
                     </div>
-                </section>
+                </aside>
             </div>
+
+            <section id="pvpLobbySection" class="panel-card hidden" aria-label="Active PvP room lobby">
+                <div class="section-label">
+                    <span id="lobbyFormatBadge">1v1 · EASY (0 – 1,000)</span>
+                    <div style="display:inline-flex;align-items:center;gap:8px">
+                        <span id="lobbyCapacityBadge" class="badge-tag">PLAYERS: 1 / 2</span>
+                        <button type="button" id="leaveRoomBtn" class="copy-mini-btn btn-danger-outline">LEAVE ROOM</button>
+                    </div>
+                </div>
+                <div class="pvp-stake-bar">
+                    <span id="lobbyStakeText">BASE STAKE: 2.50 PTS · 2X INTENSE: 5.00 PTS</span>
+                    <span id="lobbyIntenseTag" class="intense-badge-pill hidden">🔥 2X INTENSE ARENA</span>
+                </div>
+                <div class="share-banner">
+                    <div class="share-box">
+                        <span class="share-box-label">Room Code</span>
+                        <div class="share-box-row">
+                            <span class="room-code-display" id="lobbyRoomCode">------</span>
+                            <button type="button" id="copyCodeBtn" class="copy-mini-btn">COPY CODE</button>
+                        </div>
+                    </div>
+                    <div class="share-box">
+                        <span class="share-box-label">Shareable Room Link</span>
+                        <div class="share-box-row">
+                            <span class="room-link-display" id="lobbyRoomLink">?room=------#pvp</span>
+                            <button type="button" id="copyLinkBtn" class="copy-mini-btn">COPY LINK</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="hostTeamConfigBox" class="stat-box hidden" style="margin-bottom:14px;gap:10px;border-color:var(--border-strong)">
+                    <div class="section-label" style="margin-bottom:0">
+                        <span>HOST CUSTOM TEAM SPLIT CONTROLS</span><span id="hostSplitReadout" class="badge-tag">1v1 (2 MAX)</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+                        <div class="cap-stepper-controls">
+                            <span class="team-badge-alpha">ALPHA CAP:</span>
+                            <button type="button" id="hostAlphaMinusBtn" class="stepper-btn" aria-label="Decrease Alpha capacity">−</button>
+                            <span id="hostAlphaCapVal" class="stepper-val">1</span>
+                            <button type="button" id="hostAlphaPlusBtn" class="stepper-btn" aria-label="Increase Alpha capacity">+</button>
+                        </div>
+                        <div class="cap-stepper-controls">
+                            <span class="team-badge-omega">OMEGA CAP:</span>
+                            <button type="button" id="hostOmegaMinusBtn" class="stepper-btn" aria-label="Decrease Omega capacity">−</button>
+                            <span id="hostOmegaCapVal" class="stepper-val">1</span>
+                            <button type="button" id="hostOmegaPlusBtn" class="stepper-btn" aria-label="Increase Omega capacity">+</button>
+                        </div>
+                    </div>
+                    <div class="modal-error" id="lobbyError" role="alert"></div>
+                </div>
+                <div class="teams-arena-grid">
+                    <div class="team-column team-alpha">
+                        <div class="team-header"><span class="team-badge-alpha">TEAM ALPHA (🔵)</span><span class="slot-tag" id="alphaCountTag">0 / 1</span></div>
+                        <div class="roster-slots" id="alphaRosterList"></div>
+                    </div>
+                    <div class="team-column team-omega">
+                        <div class="team-header"><span class="team-badge-omega">TEAM OMEGA (🔴)</span><span class="slot-tag" id="omegaCountTag">0 / 1</span></div>
+                        <div class="roster-slots" id="omegaRosterList"></div>
+                    </div>
+                </div>
+                <div class="lobby-controls-bar">
+                    <div class="lobby-left-btns">
+                        <button type="button" id="switchTeamBtn" class="btn-secondary btn-compact">SWITCH TEAM ⇄</button>
+                    </div>
+                    <button type="button" id="startPvpMatchBtn" class="btn-primary btn-pvp-accent" style="height:44px">START PVP MATCH 🚀</button>
+                </div>
+            </section>
+
+            <section id="pvpMatchSection" class="panel-card hidden" aria-label="Active PvP match">
+                <div class="section-label">
+                    <span id="matchHeaderMeta">ROOM ------ · 1v1</span>
+                    <span id="matchCapacityBadge" class="badge-tag">PLAYERS: 2 / 2</span>
+                </div>
+                <div class="pvp-stake-bar">
+                    <span id="matchStakeText">BASE STAKE: 2.50 PTS · 2X INTENSE: 5.00 PTS</span>
+                    <span id="matchCurrentTurnMeta" style="color:var(--accent-cyan)">CURRENT TURN: PLAYER</span>
+                    <span id="matchIntenseBadge" class="intense-badge-pill hidden">🔥 2X INTENSE SESSION</span>
+                </div>
+                <div class="turn-banner is-your-turn" id="pvpTurnBanner" role="status" aria-live="polite">
+                    <span id="pvpTurnText">🎯 YOUR TURN TO GUESS — ENTER A NUMBER!</span><span class="hint-badge" id="pvpTurnCountBadge">TURN #1</span>
+                </div>
+                <div class="pvp-live-scoreboard">
+                    <div class="team-column team-alpha">
+                        <div class="team-header"><span class="team-badge-alpha">TEAM ALPHA (🔵)</span><span class="slot-tag" id="matchAlphaCapTag">SQUAD</span></div>
+                        <div class="roster-slots" id="matchAlphaList"></div>
+                    </div>
+                    <div class="team-column team-omega">
+                        <div class="team-header"><span class="team-badge-omega">TEAM OMEGA (🔴)</span><span class="slot-tag" id="matchOmegaCapTag">SQUAD</span></div>
+                        <div class="roster-slots" id="matchOmegaList"></div>
+                    </div>
+                </div>
+                <div class="telemetry-grid">
+                    <div class="stat-box" id="pvpGuessesCard"><span class="stat-title">TURN #</span><span class="stat-value" id="pvpGuessesValue">0</span></div>
+                    <div class="stat-box" id="pvpRangeCard"><span class="stat-title">ACTIVE RANGE</span><span class="stat-value cyan-accent" id="pvpRangeValue">0 – 1,000</span></div>
+                </div>
+                <div class="scanner-track" aria-hidden="true"><div class="scanner-fill" id="pvpScannerFill"></div></div>
+                <div class="hint-banner" id="pvpHintBanner" role="status" aria-live="polite">
+                    <span id="pvpHintMessage">One player guesses at a time!</span><span class="hint-badge" id="pvpHintBadge">TURN-BASED</span>
+                </div>
+                <div class="guess-form-row">
+                    <input type="number" id="pvpGuessInput" class="guess-input" min="0" inputmode="numeric" placeholder="Type integer..." autocomplete="off">
+                    <button type="button" id="pvpRandomBtn" class="btn-secondary">RANDOM 🎲</button>
+                    <button type="button" id="pvpGuessBtn" class="btn-primary btn-pvp-accent">GUESS ⚡</button>
+                    <button type="button" id="pvpForfeitBtn" class="btn-secondary btn-danger-outline">EXIT TO ARENA</button>
+                </div>
+                <div class="section-label"><span>Arena Turn Feed</span><span>CHRONOLOGICAL LOG</span></div>
+                <div class="pvp-feed-box" id="pvpLiveFeed"></div>
+                <div class="modal-error" id="matchError" role="alert"></div>
+            </section>
         </section>
     </div>
 
     <!-- CENTERED WATERMARK OUTSIDE ALL CABINETS -->
     <footer class="site-watermark">MADE WITH ❤️ BY ANSH</footer>
 
-    <!-- PvP room creation dialog -->
-    <div class="modal-overlay" id="pvpRoomCreatedModal" role="dialog" aria-modal="true" aria-labelledby="pvpRoomCreatedTitle">
+    <!-- PvP match results dialog -->
+    <div class="modal-overlay" id="pvpResultModal" role="dialog" aria-modal="true" aria-labelledby="pvpResultTitle">
         <div class="modal-box">
-            <div class="pvp-created-room-hero">
-                <span class="win-pill">ROOM CREATED · HUMAN-ONLY</span>
-                <h2 class="modal-title" id="pvpRoomCreatedTitle">YOUR ARENA IS READY</h2>
-                <p class="modal-desc">Share this code or the invite link so your opponents can join the lobby.</p>
-                <span class="pvp-created-room-code" id="pvpCreatedRoomCode">------</span>
+            <div class="confetti-layer" id="pvpConfettiLayer" aria-hidden="true"></div>
+            <div class="win-hero">
+                <div class="win-pill" id="pvpWinnerBadge">TEAM ALPHA WINS!</div>
+                <h2 class="modal-title" id="pvpResultTitle">TEAM ALPHA WINS!</h2>
+                <p class="win-secret-readout" id="pvpResultSummary">Match complete.</p>
             </div>
-            <div class="pvp-created-share-box">
-                <span class="pvp-created-share-label">Shareable Invite Link</span>
-                <span class="pvp-created-link" id="pvpCreatedRoomLink">Preparing link…</span>
+            <div class="pvp-bonus-banner" id="pvpBonusBanner">
+                <span class="intense-badge-pill hidden" id="pvpIntenseResultBadge">🔥 2X INTENSE SESSION</span>
+                <span class="pvp-bonus-sub" id="pvpBonusBreakdown">BASE REWARD: 2.50 PTS · STANDARD MATCH</span>
             </div>
-            <div class="pvp-created-modal-actions">
-                <button type="button" class="btn-secondary btn-compact" id="pvpCopyRoomCodeBtn">COPY ROOM CODE</button>
-                <button type="button" class="btn-secondary btn-compact" id="pvpCopyRoomLinkBtn">COPY INVITE LINK</button>
+            <div class="win-stats-grid">
+                <div class="win-stat-card">
+                    <div class="win-stat-label">Your Points Earned</div>
+                    <div class="win-stat-num" id="pvpYourRewardPts">+0.00 PTS</div>
+                </div>
+                <div class="win-stat-card">
+                    <div class="win-stat-label">Your Daily Total</div>
+                    <div class="win-stat-num" id="pvpYourDailyPts">0.00 PTS</div>
+                </div>
             </div>
-            <div class="modal-error" id="pvpRoomCreatedError" role="status" aria-live="polite"></div>
-            <div class="modal-actions" style="margin-top:10px">
-                <button type="button" class="btn-primary btn-pvp-accent" id="pvpEnterRoomBtn">ENTER ROOM LOBBY →</button>
+            <div class="pvp-results-table" id="pvpResultsTable"></div>
+            <div class="modal-actions">
+                <button type="button" id="pvpRematchBtn" class="btn-primary btn-pvp-accent">BACK TO LOBBY</button>
+                <button type="button" id="pvpBackToSoloBtn" class="btn-secondary btn-compact">EXIT TO ARENA</button>
             </div>
         </div>
     </div>
@@ -2259,7 +2876,8 @@
                     tier: "easy",
                     roomCode: null,
                     room: null,
-                    lastCreditedMatch: null
+                    lastCreditedMatch: null,
+                    dismissedResultMatch: null
                 };
                 var pvpChannel = null;
                 try {
@@ -2292,8 +2910,16 @@
                 }
 
                 function pvpError(message) {
-                    var errorEl = document.getElementById("pvpError");
-                    if (errorEl) errorEl.textContent = message || "";
+                    var errorIds = ["pvpError", "createRoomError", "joinRoomError", "lobbyError", "matchError"];
+                    errorIds.forEach(function (id) {
+                        var errorEl = document.getElementById(id);
+                        if (errorEl) errorEl.textContent = "";
+                    });
+                    if (!message) return;
+                    ["pvpError", "createRoomError", "joinRoomError", "lobbyError", "matchError"].forEach(function (id) {
+                        var errorEl = document.getElementById(id);
+                        if (errorEl) errorEl.textContent = message;
+                    });
                 }
 
                 function pvpCapsForFormat(format) {
@@ -2301,18 +2927,80 @@
                     if (format === "3v3") return [3, 3];
                     if (format === "custom") {
                         return [
-                            Math.max(1, Math.min(4, Number(document.getElementById("pvpAlphaCap").value) || 1)),
-                            Math.max(1, Math.min(4, Number(document.getElementById("pvpOmegaCap").value) || 1))
+                            Math.max(1, Math.min(4, Number(pvpState.alphaCap) || 1)),
+                            Math.max(1, Math.min(4, Number(pvpState.omegaCap) || 1))
                         ];
                     }
                     return [1, 1];
                 }
 
+                function syncSetupBuilderUI() {
+                    var alphaCap = Math.max(1, Math.min(4, Number(pvpState.alphaCap) || 1));
+                    var omegaCap = Math.max(1, Math.min(4, Number(pvpState.omegaCap) || 1));
+                    pvpState.alphaCap = alphaCap;
+                    pvpState.omegaCap = omegaCap;
+                    var total = alphaCap + omegaCap;
+                    var isCustom = pvpState.format === "custom";
+                    var customBuilder = document.getElementById("customSlotBuilderWrap");
+                    if (customBuilder) customBuilder.classList.toggle("hidden", !isCustom);
+                    var difficultyLabel = document.getElementById("pvpDifficultyStepLabel");
+                    if (difficultyLabel) difficultyLabel.textContent = isCustom ? "3. Difficulty Tier" : "2. Difficulty Tier";
+                    var summary = document.getElementById("pvpBuilderSummaryBadge");
+                    if (summary) summary.textContent = alphaCap + "v" + omegaCap + " · " + total + " PLAYERS MAX";
+                    var totalTag = document.getElementById("pvpCustomTotalTag");
+                    if (totalTag) totalTag.textContent = "TOTAL: " + total + " PLAYERS";
+                    ["Alpha", "Omega"].forEach(function (side) {
+                        var cap = side === "Alpha" ? alphaCap : omegaCap;
+                        var key = side.toLowerCase();
+                        var value = document.getElementById("setup" + side + "Val");
+                        var minus = document.getElementById("setup" + side + "MinusBtn");
+                        var plus = document.getElementById("setup" + side + "PlusBtn");
+                        if (value) value.textContent = String(cap);
+                        if (minus) minus.disabled = cap <= 1;
+                        if (plus) plus.disabled = cap >= 4;
+                    });
+                    document.querySelectorAll(".preset-card").forEach(function (button) {
+                        button.classList.toggle("is-active", button.getAttribute("data-preset") === pvpState.format);
+                    });
+                }
+
+                function selectPvpPreset(format) {
+                    if (["1v1", "2v2", "3v3", "custom"].indexOf(format) === -1) return;
+                    pvpState.format = format;
+                    if (format === "1v1") { pvpState.alphaCap = 1; pvpState.omegaCap = 1; }
+                    if (format === "2v2") { pvpState.alphaCap = 2; pvpState.omegaCap = 2; }
+                    if (format === "3v3") { pvpState.alphaCap = 3; pvpState.omegaCap = 3; }
+                    if (format === "custom" && pvpState.alphaCap === 1 && pvpState.omegaCap === 1) {
+                        pvpState.alphaCap = 2;
+                        pvpState.omegaCap = 2;
+                    }
+                    syncSetupBuilderUI();
+                    sfx.click();
+                }
+
+                function adjustSetupSlots(side, delta) {
+                    if (side === "alpha") {
+                        pvpState.alphaCap = Math.max(1, Math.min(4, pvpState.alphaCap + delta));
+                    } else {
+                        pvpState.omegaCap = Math.max(1, Math.min(4, pvpState.omegaCap + delta));
+                    }
+                    syncSetupBuilderUI();
+                    sfx.click();
+                }
+
+                function selectPvpTier(tier) {
+                    if (!TIERS[tier]) return;
+                    pvpState.tier = tier;
+                    document.querySelectorAll(".pvp-tier-btn").forEach(function (button) {
+                        button.classList.toggle("is-active", button.getAttribute("data-pvp-tier") === tier);
+                    });
+                    sfx.click();
+                }
+
                 function pvpSetRoom(room, code) {
                     pvpState.room = room || null;
                     if (code) pvpState.roomCode = code;
-                    var inviteButton = document.getElementById("pvpCopyInviteBtn");
-                    if (inviteButton) inviteButton.classList.toggle("hidden", !room);
+                    if (!room) pvpState.dismissedResultMatch = null;
                     if (pvpChannel && code) {
                         try { pvpChannel.postMessage({ code: code, timestamp: Date.now() }); } catch (e) {}
                     }
@@ -2384,7 +3072,6 @@
                             setPvpRoomUrl(code);
                             pvpError("");
                             pvpSetRoom(room, code);
-                            openPvpRoomCreatedModal(code);
                         });
                     }).catch(function (error) {
                         pvpError("Could not create room: " + error.message);
@@ -2393,7 +3080,7 @@
                 }
 
                 function joinPvpRoom() {
-                    var code = (document.getElementById("pvpJoinCode").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+                    var code = (document.getElementById("joinCodeInput").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
                     if (!/^[A-Z0-9]{6}$/.test(code)) {
                         pvpError("Enter a valid six-character room code.");
                         return;
@@ -2440,102 +3127,370 @@
                     return Object.keys(room && room.players || {}).map(function (id) { return room.players[id]; });
                 }
 
+                function buildPvpRosterSlotsHtml(players, maxSlots, hostId) {
+                    var isViewerHost = hostId === currentPvpUserId();
+                    var html = "";
+                    for (var i = 0; i < maxSlots; i++) {
+                        var player = players[i];
+                        if (!player) {
+                            html += '<div class="roster-slot is-empty"><span>OPEN HUMAN SLOT</span><span>WAITING...</span></div>';
+                            continue;
+                        }
+                        var isMe = player.id === currentPvpUserId();
+                        var moveButton = isViewerHost && !isMe
+                            ? '<button type="button" class="copy-mini-btn" data-pvp-transfer="' + escapeHtml(player.id) + '" aria-label="Move player to other team">⇄</button>'
+                            : "";
+                        html += '<div class="roster-slot"><span>' + escapeHtml(isMe ? getDisplayName() : (player.name || "Player")) +
+                            '</span><span class="slot-tags">' +
+                            (player.id === hostId ? '<span class="slot-tag tag-host">[HOST]</span>' : "") +
+                            (isMe ? '<span class="you-pill">[YOU]</span>' : "") + moveButton +
+                            '</span></div>';
+                    }
+                    return html;
+                }
+
+                function buildPvpMatchRosterHtml(players, activeId, nextId, winnerPlayerId) {
+                    return players.map(function (player) {
+                        var isMe = player.id === currentPvpUserId();
+                        var isActive = player.id === activeId;
+                        var isSolved = Boolean(player.solved || player.id === winnerPlayerId);
+                        var status = isSolved ? "★ MVP!" : (isActive ? "⚡ ACTIVE" : (player.id === nextId ? "NEXT" : (Number(player.guesses) || 0) + " TURNS"));
+                        return '<div class="pvp-racer-row' + (isSolved ? " is-solved" : (isActive ? " is-active-turn" : "")) + '">' +
+                            '<div class="pvp-racer-top"><span>' + escapeHtml(isMe ? getDisplayName() : (player.name || "Player")) +
+                            (isMe ? ' <span class="you-pill">YOU</span>' : "") + '</span><span>' + status + '</span></div>' +
+                            '<div class="pvp-racer-meta"><span>Guesses: ' + (Number(player.guesses) || 0) + '</span><span>HUMAN PLAYER</span></div></div>';
+                    }).join("");
+                }
+
+                function evaluatePvpIntensity(room) {
+                    var tierCfg = TIERS[room.tier] || TIERS.easy;
+                    var players = pvpPlayers(room);
+                    var alphaCount = players.filter(function (player) { return player.team === "alpha"; }).length;
+                    var omegaCount = players.length - alphaCount;
+                    var span = Number.isFinite(Number(room.finalSpan))
+                        ? Number(room.finalSpan)
+                        : (Number(room.sharedMax) || 0) - (Number(room.sharedMin) || 0);
+                    var closeThreshold = Math.max(8, Math.round(tierCfg.max * 0.04));
+                    var reasons = [];
+                    if (players.length >= 6) reasons.push(players.length + "-PLAYER SHOWDOWN");
+                    if (room.winningTeam) {
+                        var winners = room.winningTeam === "alpha" ? alphaCount : omegaCount;
+                        var losers = room.winningTeam === "alpha" ? omegaCount : alphaCount;
+                        if (winners > 0 && losers > winners) reasons.push("UNDERDOG WIN (" + winners + "v" + losers + ")");
+                    }
+                    if (Number(room.totalTurns) >= 10) reasons.push("10+ TURN MARATHON");
+                    if (Number(room.totalTurns) > 1 && span <= closeThreshold) reasons.push("PHOTO-FINISH CLUTCH");
+                    var basePts = roundTwo(tierCfg.pvpBasePts || tierCfg.maxPts / 2);
+                    return {
+                        isIntense: reasons.length > 0,
+                        reason: reasons.length ? reasons.join(" + ") : "STANDARD MATCH",
+                        basePts: basePts,
+                        finalPts: roundTwo(basePts * (reasons.length ? 2 : 1))
+                    };
+                }
+
+                function openPvpResultsModal(room) {
+                    var players = pvpPlayers(room);
+                    var me = room.players[currentPvpUserId()];
+                    var winner = players.filter(function (player) { return player.id === room.winnerPlayerId; })[0];
+                    var intensity = evaluatePvpIntensity(room);
+                    var winCount = players.filter(function (player) { return player.team === room.winningTeam; }).length;
+                    var lossCount = players.length - winCount;
+                    var didWin = Boolean(me && me.team === room.winningTeam);
+                    var teammatePts = roundTwo(intensity.finalPts * 0.65);
+                    var runnerUpPts = roundTwo(intensity.basePts * 0.20);
+                    var reward = !me ? 0 : (me.id === room.winnerPlayerId
+                        ? intensity.finalPts
+                        : (didWin ? teammatePts : runnerUpPts));
+
+                    if (room.matchId && me &&
+                        pvpState.lastCreditedMatch !== room.matchId &&
+                        safeStorage.get("axiom_pvp_credited_" + room.matchId) !== "yes") {
+                        pvpState.lastCreditedMatch = room.matchId;
+                        safeStorage.set("axiom_pvp_credited_" + room.matchId, "yes");
+                        recordPvpScore(roundTwo(reward), didWin);
+                        renderLeaderboard();
+                    }
+
+                    var teamName = String(room.winningTeam || "alpha").toUpperCase();
+                    var winnerBadge = document.getElementById("pvpWinnerBadge");
+                    var title = document.getElementById("pvpResultTitle");
+                    var summary = document.getElementById("pvpResultSummary");
+                    if (winnerBadge) winnerBadge.textContent = "TEAM " + teamName + " WINS!";
+                    if (title) title.textContent = "TEAM " + teamName + " WINS!";
+                    if (summary) summary.textContent = "Secret " + Number(room.secret).toLocaleString("en-US") +
+                        " cracked by MVP " + (winner ? (winner.id === currentPvpUserId() ? getDisplayName() : (winner.name || "Winner")) : "Winner") +
+                        " on turn #" + (Number(room.totalTurns) || 1) + ".";
+                    var resultBadge = document.getElementById("pvpIntenseResultBadge");
+                    var bonusBanner = document.getElementById("pvpBonusBanner");
+                    var breakdown = document.getElementById("pvpBonusBreakdown");
+                    if (bonusBanner) bonusBanner.classList.toggle("is-intense", intensity.isIntense);
+                    if (resultBadge) {
+                        resultBadge.classList.toggle("hidden", !intensity.isIntense);
+                        resultBadge.textContent = "🔥 2X INTENSE SESSION (" + intensity.reason + ")";
+                    }
+                    if (breakdown) breakdown.textContent = intensity.isIntense
+                        ? "BASE REWARD: " + intensity.basePts.toFixed(2) + " PTS × 2X = " + intensity.finalPts.toFixed(2) + " PTS"
+                        : "BASE REWARD: " + intensity.basePts.toFixed(2) + " PTS · STANDARD MATCH";
+                    var rewardNode = document.getElementById("pvpYourRewardPts");
+                    if (rewardNode) rewardNode.textContent = "+" + reward.toFixed(2) + " PTS";
+                    var dailyNode = document.getElementById("pvpYourDailyPts");
+                    if (dailyNode) dailyNode.textContent = getPlayerPeriodPoints("daily").toFixed(2) + " PTS";
+
+                    var ranked = players.slice().sort(function (a, b) {
+                        if (a.solved !== b.solved) return a.solved ? -1 : 1;
+                        if ((a.team === room.winningTeam) !== (b.team === room.winningTeam)) return a.team === room.winningTeam ? -1 : 1;
+                        return (Number(b.guesses) || 0) - (Number(a.guesses) || 0);
+                    });
+                    var table = document.getElementById("pvpResultsTable");
+                    if (table) {
+                        table.innerHTML = ranked.map(function (player, index) {
+                            var points = player.id === room.winnerPlayerId
+                                ? intensity.finalPts
+                                : (player.team === room.winningTeam ? teammatePts : runnerUpPts);
+                            var teamColor = player.team === "alpha" ? "var(--accent-cyan)" : "var(--omega-accent)";
+                            return '<div class="pvp-result-row"><span>#' + (index + 1) + '</span><span>' +
+                                escapeHtml(player.id === currentPvpUserId() ? getDisplayName() : (player.name || "Player")) +
+                                '</span><span style="color:' + teamColor + '">' + String(player.team).toUpperCase() +
+                                '</span><span style="text-align:right">+' + points.toFixed(2) + '</span></div>';
+                        }).join("");
+                    }
+                    var modal = document.getElementById("pvpResultModal");
+                    if (modal && !modal.classList.contains("is-open")) {
+                        spawnConfetti(document.getElementById("pvpConfettiLayer"));
+                        modal.classList.add("is-open");
+                    }
+                }
+
+                function dismissPvpResults() {
+                    if (pvpState.room && pvpState.room.matchId) {
+                        pvpState.dismissedResultMatch = pvpState.room.matchId;
+                    }
+                    var modal = document.getElementById("pvpResultModal");
+                    if (modal) modal.classList.remove("is-open");
+                }
+
                 function renderPvpRoom() {
                     var room = pvpState.room;
-                    var actions = document.getElementById("pvpRoomActions");
-                    var message = document.getElementById("pvpRoomStatus");
+                    var hub = document.getElementById("pvpHubSection");
+                    var lobby = document.getElementById("pvpLobbySection");
+                    var match = document.getElementById("pvpMatchSection");
+                    var resultModal = document.getElementById("pvpResultModal");
                     if (!room) {
-                        if (actions) actions.classList.add("hidden");
-                        if (message) message.textContent = "Create a room or join with a code to get started.";
-                        var codeLabel = document.getElementById("pvpRoomCodeLabel");
-                        if (codeLabel) codeLabel.textContent = "NO ROOM";
+                        if (hub) hub.classList.remove("hidden");
+                        if (lobby) lobby.classList.add("hidden");
+                        if (match) match.classList.add("hidden");
+                        if (resultModal) resultModal.classList.remove("is-open");
+                        syncSetupBuilderUI();
                         return;
                     }
-                    if (actions) actions.classList.remove("hidden");
                     var players = pvpPlayers(room);
                     var me = currentPvpUserId();
                     var myPlayer = room.players[me];
-                    var codeNode = document.getElementById("pvpRoomCodeLabel");
-                    if (codeNode) codeNode.textContent = "ROOM " + room.code;
-                    if (message) message.textContent = room.status === "active"
-                        ? "MATCH LIVE · " + room.format + " · " + String(room.tier).toUpperCase()
-                        : "LOBBY · " + room.format + " · Share code " + room.code + " · " + players.length + "/" + (room.alphaCap + room.omegaCap) + " players";
-                    ["alpha", "omega"].forEach(function (team) {
-                        var roster = document.getElementById(team === "alpha" ? "pvpAlphaRoster" : "pvpOmegaRoster");
-                        var members = players.filter(function (player) { return player.team === team; });
-                        if (roster) roster.innerHTML = members.length
-                            ? members.map(function (player) {
-                                return '<div class="pvp-player">' + escapeHtml(player.name || "Player") +
-                                    (player.id === me ? " · YOU" : "") + (player.id === room.hostId ? " · HOST" : "") + '</div>';
-                            }).join("")
-                            : '<div class="pvp-player">Waiting for players…</div>';
+                    var alphaCap = Number(room.alphaCap) || 1;
+                    var omegaCap = Number(room.omegaCap) || 1;
+                    var maxPlayers = alphaCap + omegaCap;
+                    var formatLabel = alphaCap + "v" + omegaCap;
+                    var tierCfg = TIERS[room.tier] || TIERS.easy;
+                    var basePoints = roundTwo(tierCfg.pvpBasePts || tierCfg.maxPts / 2);
+                    var stakeText = "BASE STAKE: " + basePoints.toFixed(2) + " PTS · 2X INTENSE: " + roundTwo(basePoints * 2).toFixed(2) + " PTS";
+
+                    if (hub) hub.classList.add("hidden");
+                    var isHost = room.hostId === me;
+                    var alphaPlayers = players.filter(function (player) { return player.team === "alpha"; });
+                    var omegaPlayers = players.filter(function (player) { return player.team === "omega"; });
+                    if (room.status === "lobby") {
+                        if (lobby) lobby.classList.remove("hidden");
+                        if (match) match.classList.add("hidden");
+                        if (resultModal) resultModal.classList.remove("is-open");
+                        var formatBadge = document.getElementById("lobbyFormatBadge");
+                        var capacityBadge = document.getElementById("lobbyCapacityBadge");
+                        var stakeNode = document.getElementById("lobbyStakeText");
+                        if (formatBadge) formatBadge.textContent = formatLabel + " · " + tierCfg.label.toUpperCase() +
+                            " (0 – " + Number(tierCfg.max).toLocaleString("en-US") + ")";
+                        if (capacityBadge) capacityBadge.textContent = "PLAYERS: " + players.length + " / " + maxPlayers;
+                        if (stakeNode) stakeNode.textContent = stakeText;
+                        var intenseTag = document.getElementById("lobbyIntenseTag");
+                        var lobbyIntense = maxPlayers >= 6 || (room.format === "custom" && alphaCap !== omegaCap);
+                        if (intenseTag) {
+                            intenseTag.textContent = maxPlayers >= 6
+                                ? "🔥 2X INTENSE (" + maxPlayers + "P SHOWDOWN)"
+                                : "🔥 2X CUSTOM (" + formatLabel + ")";
+                            intenseTag.classList.toggle("hidden", !lobbyIntense);
+                        }
+                        var codeNode = document.getElementById("lobbyRoomCode");
+                        var linkNode = document.getElementById("lobbyRoomLink");
+                        if (codeNode) codeNode.textContent = room.code;
+                        if (linkNode) linkNode.textContent = window.location.origin + window.location.pathname +
+                            "?room=" + encodeURIComponent(room.code) + "#pvp";
+                        var hostConfig = document.getElementById("hostTeamConfigBox");
+                        if (hostConfig) hostConfig.classList.toggle("hidden", !isHost || (room.format !== "custom" && alphaCap === omegaCap));
+                        var splitReadout = document.getElementById("hostSplitReadout");
+                        if (splitReadout) splitReadout.textContent = formatLabel + " (" + maxPlayers + " MAX)";
+                        var alphaCapValue = document.getElementById("hostAlphaCapVal");
+                        var omegaCapValue = document.getElementById("hostOmegaCapVal");
+                        if (alphaCapValue) alphaCapValue.textContent = String(alphaCap);
+                        if (omegaCapValue) omegaCapValue.textContent = String(omegaCap);
+                        var alphaMinus = document.getElementById("hostAlphaMinusBtn");
+                        var alphaPlus = document.getElementById("hostAlphaPlusBtn");
+                        var omegaMinus = document.getElementById("hostOmegaMinusBtn");
+                        var omegaPlus = document.getElementById("hostOmegaPlusBtn");
+                        if (alphaMinus) alphaMinus.disabled = !isHost || alphaCap <= alphaPlayers.length;
+                        if (alphaPlus) alphaPlus.disabled = !isHost || alphaCap >= 4;
+                        if (omegaMinus) omegaMinus.disabled = !isHost || omegaCap <= omegaPlayers.length;
+                        if (omegaPlus) omegaPlus.disabled = !isHost || omegaCap >= 4;
+                        var alphaCount = document.getElementById("alphaCountTag");
+                        var omegaCount = document.getElementById("omegaCountTag");
+                        if (alphaCount) alphaCount.textContent = alphaPlayers.length + " / " + alphaCap;
+                        if (omegaCount) omegaCount.textContent = omegaPlayers.length + " / " + omegaCap;
+                        var alphaRoster = document.getElementById("alphaRosterList");
+                        var omegaRoster = document.getElementById("omegaRosterList");
+                        if (alphaRoster) alphaRoster.innerHTML = buildPvpRosterSlotsHtml(alphaPlayers, alphaCap, room.hostId);
+                        if (omegaRoster) omegaRoster.innerHTML = buildPvpRosterSlotsHtml(omegaPlayers, omegaCap, room.hostId);
+                        var bothTeamsReady = alphaPlayers.length > 0 && omegaPlayers.length > 0;
+                        var startBtn = document.getElementById("startPvpMatchBtn");
+                        if (startBtn) {
+                            startBtn.disabled = !isHost || players.length < 2 || !bothTeamsReady;
+                            startBtn.textContent = !isHost ? "WAITING FOR HOST..." :
+                                (!bothTeamsReady || players.length < 2 ? "NEED BOTH TEAMS (MIN 2P)" : "START PVP MATCH 🚀");
+                        }
+                        var switchBtn = document.getElementById("switchTeamBtn");
+                        if (switchBtn) switchBtn.disabled = !myPlayer;
+                    } else {
+                        if (lobby) lobby.classList.add("hidden");
+                        if (match) match.classList.remove("hidden");
+                        var matchHeader = document.getElementById("matchHeaderMeta");
+                        var matchCapacity = document.getElementById("matchCapacityBadge");
+                        var matchStake = document.getElementById("matchStakeText");
+                        if (matchHeader) matchHeader.textContent = "ROOM " + room.code + " · " + formatLabel + " · 0–" +
+                            Number(tierCfg.max).toLocaleString("en-US");
+                        if (matchCapacity) matchCapacity.textContent = "PLAYERS: " + players.length + " / " + maxPlayers;
+                        if (matchStake) matchStake.textContent = stakeText;
+                        var activeId = room.turnOrder && room.turnOrder.length
+                            ? room.turnOrder[room.currentTurnIndex % room.turnOrder.length] : null;
+                        var nextId = room.turnOrder && room.turnOrder.length > 1
+                            ? room.turnOrder[(room.currentTurnIndex + 1) % room.turnOrder.length] : null;
+                        var activePlayer = activeId ? room.players[activeId] : null;
+                        var activeName = activePlayer ? (activePlayer.id === me ? getDisplayName() : activePlayer.name) : "PLAYER";
+                        var activeMeta = document.getElementById("matchCurrentTurnMeta");
+                        if (activeMeta) activeMeta.textContent = room.status === "finished"
+                            ? "MATCH COMPLETE"
+                            : "CURRENT TURN: " + String(activeName).toUpperCase();
+                        var intensity = evaluatePvpIntensity(room);
+                        var resultAction = document.getElementById("pvpRematchBtn");
+                        if (resultAction) resultAction.textContent = isHost ? "BACK TO LOBBY" : "CLOSE RESULTS";
+                        var intenseBadge = document.getElementById("matchIntenseBadge");
+                        if (intenseBadge) {
+                            intenseBadge.textContent = "🔥 2X INTENSE SESSION (" + intensity.reason + ")";
+                            intenseBadge.classList.toggle("hidden", !intensity.isIntense);
+                        }
+                        var turnBanner = document.getElementById("pvpTurnBanner");
+                        var turnText = document.getElementById("pvpTurnText");
+                        var turnCount = document.getElementById("pvpTurnCountBadge");
+                        var isMyTurn = room.status === "active" && activeId === me;
+                        if (turnBanner) turnBanner.className = "turn-banner " + (isMyTurn ? "is-your-turn" : "is-waiting");
+                        if (turnText) turnText.textContent = room.status === "finished"
+                            ? "★ MATCH COMPLETE — SECRET CRACKED!"
+                            : (isMyTurn ? "🎯 YOUR TURN TO GUESS — ENTER A NUMBER!" : "⏳ WAITING FOR " + String(activeName).toUpperCase() + "...");
+                        if (turnCount) turnCount.textContent = "TURN #" + (Number(room.totalTurns || 0) + (room.status === "active" ? 1 : 0));
+                        var alphaCapTag = document.getElementById("matchAlphaCapTag");
+                        var omegaCapTag = document.getElementById("matchOmegaCapTag");
+                        if (alphaCapTag) alphaCapTag.textContent = alphaPlayers.length + " PLAYERS";
+                        if (omegaCapTag) omegaCapTag.textContent = omegaPlayers.length + " PLAYERS";
+                        var alphaMatchList = document.getElementById("matchAlphaList");
+                        var omegaMatchList = document.getElementById("matchOmegaList");
+                        if (alphaMatchList) alphaMatchList.innerHTML = buildPvpMatchRosterHtml(alphaPlayers, activeId, nextId, room.winnerPlayerId);
+                        if (omegaMatchList) omegaMatchList.innerHTML = buildPvpMatchRosterHtml(omegaPlayers, activeId, nextId, room.winnerPlayerId);
+                        var turnValue = document.getElementById("pvpGuessesValue");
+                        var rangeValue = document.getElementById("pvpRangeValue");
+                        if (turnValue) turnValue.textContent = String(room.totalTurns || 0);
+                        if (rangeValue) rangeValue.textContent = Number(room.sharedMin).toLocaleString("en-US") + " – " +
+                            Number(room.sharedMax).toLocaleString("en-US");
+                        var input = document.getElementById("pvpGuessInput");
+                        var guessBtn = document.getElementById("pvpGuessBtn");
+                        var randomBtn = document.getElementById("pvpRandomBtn");
+                        var exitBtn = document.getElementById("pvpForfeitBtn");
+                        if (exitBtn) exitBtn.disabled = room.status === "active" && !isHost;
+                        if (input) {
+                            input.disabled = !isMyTurn;
+                            input.min = String(room.sharedMin);
+                            input.max = String(room.sharedMax);
+                            input.placeholder = room.sharedMin + " – " + room.sharedMax;
+                        }
+                        if (guessBtn) guessBtn.disabled = !isMyTurn;
+                        if (randomBtn) randomBtn.disabled = !isMyTurn;
+                        var scanner = document.getElementById("pvpScannerFill");
+                        if (scanner) {
+                            var rangeMax = Number(tierCfg.max) || 1;
+                            var left = (Number(room.sharedMin) / rangeMax) * 100;
+                            var width = Math.max(1.5, ((Number(room.sharedMax) - Number(room.sharedMin)) / rangeMax) * 100);
+                            scanner.style.left = left.toFixed(2) + "%";
+                            scanner.style.width = Math.min(100 - left, width).toFixed(2) + "%";
+                        }
+                        var hint = document.getElementById("pvpHintMessage");
+                        var hintBadge = document.getElementById("pvpHintBadge");
+                        if (hint) hint.textContent = room.status === "finished"
+                            ? "Team " + String(room.winningTeam).toUpperCase() + " wins!"
+                            : (isMyTurn ? "Guess between " + room.sharedMin + " and " + room.sharedMax + "." : "Wait for your turn.");
+                        if (hintBadge) hintBadge.textContent = room.status === "finished" ? "MATCH FINISHED" :
+                            (isMyTurn ? "YOUR TURN" : "TURN-BASED");
+                        var feed = document.getElementById("pvpLiveFeed");
+                        if (feed) feed.innerHTML = (room.feed || []).slice().reverse().map(function (line) {
+                            var isWin = String(line).indexOf("won!") !== -1 || String(line).indexOf("solved the target") !== -1;
+                            return '<div class="feed-line' + (isWin ? " feed-win" : "") + '">' + escapeHtml(line) + "</div>";
+                        }).join("");
+                        if (room.status === "finished" && room.matchId !== pvpState.dismissedResultMatch) openPvpResultsModal(room);
+                        else if (resultModal) resultModal.classList.remove("is-open");
+                    }
+
+                }
+
+                function adjustHostTeamCap(team, delta) {
+                    var room = pvpState.room;
+                    if (!room || room.status !== "lobby" || room.hostId !== currentPvpUserId()) return;
+                    var capKey = team === "alpha" ? "alphaCap" : "omegaCap";
+                    var occupied = pvpPlayers(room).filter(function (player) { return player.team === team; }).length;
+                    var nextCap = Math.max(Math.max(1, occupied), Math.min(4, Number(room[capKey]) + delta));
+                    if (nextCap === Number(room[capKey])) return;
+                    room[capKey] = nextCap;
+                    pvpRequest(room.code, "PUT", room).then(function () {
+                        pvpSetRoom(room, room.code);
+                    }).catch(function (error) {
+                        pvpError("Could not update team capacity: " + error.message);
+                        refreshPvpRoom();
                     });
-                    var activeId = room.turnOrder && room.turnOrder.length
-                        ? room.turnOrder[room.currentTurnIndex % room.turnOrder.length] : null;
-                    var isMyTurn = room.status === "active" && activeId === me;
-                    var guessInput = document.getElementById("pvpGuessInput");
-                    var guessBtn = document.getElementById("pvpGuessBtn");
-                    var startBtn = document.getElementById("pvpStartBtn");
-                    var switchBtn = document.getElementById("pvpSwitchTeamBtn");
-                    if (guessInput) {
-                        guessInput.disabled = !isMyTurn;
-                        guessInput.min = String(room.sharedMin);
-                        guessInput.max = String(room.sharedMax);
-                        guessInput.placeholder = room.sharedMin + " – " + room.sharedMax;
+                }
+
+                function transferPvpPlayer(playerId) {
+                    var room = pvpState.room;
+                    if (!room || room.status !== "lobby" || room.hostId !== currentPvpUserId()) return;
+                    var player = room.players[playerId];
+                    if (!player || player.id === room.hostId) return;
+                    var targetTeam = player.team === "alpha" ? "omega" : "alpha";
+                    var targetCount = pvpPlayers(room).filter(function (member) { return member.team === targetTeam; }).length;
+                    var targetCap = targetTeam === "alpha" ? Number(room.alphaCap) : Number(room.omegaCap);
+                    if (targetCount >= targetCap) {
+                        pvpError("The other team is full.");
+                        return;
                     }
-                    if (guessBtn) guessBtn.disabled = !isMyTurn;
-                    if (startBtn) {
-                        var isHost = room.hostId === me;
-                        var teamsReady = players.some(function (p) { return p.team === "alpha"; }) &&
-                            players.some(function (p) { return p.team === "omega"; });
-                        startBtn.disabled = !isHost || (room.status === "lobby" && !teamsReady) ||
-                            (room.status !== "lobby" && room.status !== "finished");
-                        startBtn.textContent = room.status === "finished" && isHost
-                            ? "RETURN TO LOBBY"
-                            : (isHost ? "START MATCH" : "WAITING FOR HOST");
-                    }
-                    if (switchBtn) switchBtn.disabled = room.status !== "lobby" || !myPlayer;
-                    var leaveBtn = document.getElementById("pvpLeaveBtn");
-                    if (leaveBtn) leaveBtn.disabled = room.status === "active" && room.hostId !== me;
-                    var turnValue = document.getElementById("pvpTurnValue");
-                    var rangeValue = document.getElementById("pvpRangeValue");
-                    if (turnValue) turnValue.textContent = String(room.totalTurns || 0);
-                    if (rangeValue) rangeValue.textContent = Number(room.sharedMin).toLocaleString("en-US") + "–" +
-                        Number(room.sharedMax).toLocaleString("en-US");
-                    var feed = document.getElementById("pvpFeed");
-                    if (feed) feed.innerHTML = (room.feed || []).slice().reverse().map(function (line) {
-                        return '<span class="guess-chip">' + escapeHtml(line) + '</span>';
-                    }).join("");
-                    if (room.status === "active" && !isMyTurn && message) {
-                        var currentPlayer = room.players[activeId];
-                        message.textContent = "Waiting for " + (currentPlayer ? currentPlayer.name : "the next player") + "…";
-                    } else if (isMyTurn && message) {
-                        message.textContent = "Your turn — guess between " + room.sharedMin + " and " + room.sharedMax + ".";
-                    } else if (room.status === "finished" && message) {
-                        message.textContent = "Match finished — " + String(room.winningTeam).toUpperCase() + " wins!";
-                    }
-                    if (room.status === "finished" && room.matchId &&
-                        pvpState.lastCreditedMatch !== room.matchId &&
-                        safeStorage.get("axiom_pvp_credited_" + room.matchId) !== "yes" && myPlayer) {
-                        pvpState.lastCreditedMatch = room.matchId;
-                        safeStorage.set("axiom_pvp_credited_" + room.matchId, "yes");
-                        var didWin = myPlayer.team === room.winningTeam;
-                        var basePoints = TIERS[room.tier].pvpBasePts || TIERS[room.tier].maxPts / 2;
-                        var players = pvpPlayers(room);
-                        var winCount = players.filter(function (player) { return player.team === room.winningTeam; }).length;
-                        var loseCount = players.length - winCount;
-                        var closeThreshold = Math.max(8, Math.round(TIERS[room.tier].max * 0.04));
-                        var intense = players.length >= 6 ||
-                            (didWin && winCount > 0 && loseCount > winCount) ||
-                            Number(room.totalTurns) >= 10 ||
-                            (Number(room.totalTurns) > 1 && Number(room.finalSpan) <= closeThreshold);
-                        var multiplier = intense ? 2 : 1;
-                        var points = myPlayer.id === room.winnerPlayerId
-                            ? basePoints * multiplier
-                            : (didWin ? basePoints * multiplier * 0.65 : basePoints * 0.20);
-                        recordPvpScore(roundTwo(points), didWin);
-                        renderLeaderboard();
-                    }
+                    player.team = targetTeam;
+                    pvpRequest(room.code, "PUT", room).then(function () {
+                        pvpError("");
+                        pvpSetRoom(room, room.code);
+                    }).catch(function (error) {
+                        pvpError("Could not move player: " + error.message);
+                        refreshPvpRoom();
+                    });
+                }
+
+                function randomPvpGuess() {
+                    var room = pvpState.room;
+                    var input = document.getElementById("pvpGuessInput");
+                    if (!room || room.status !== "active" || !input) return;
+                    var activeId = room.turnOrder[room.currentTurnIndex % room.turnOrder.length];
+                    if (activeId !== currentPvpUserId()) return;
+                    input.value = String(Math.floor(Math.random() * (room.sharedMax - room.sharedMin + 1)) + room.sharedMin);
+                    input.focus();
                 }
 
                 function startPvpMatch() {
@@ -2582,7 +3537,10 @@
                     room.totalTurns = 0;
                     room.currentTurnIndex = 0;
                     room.feed = ["Match started. First turn: " + (room.players[room.turnOrder[0]].name || "Player")];
-                    Object.keys(room.players).forEach(function (id) { room.players[id].guesses = 0; });
+                    Object.keys(room.players).forEach(function (id) {
+                        room.players[id].guesses = 0;
+                        room.players[id].solved = false;
+                    });
                     pvpRequest(room.code, "PUT", room).then(function () {
                         pvpState.lastCreditedMatch = null;
                         pvpSetRoom(room, room.code);
@@ -2606,6 +3564,7 @@
                     if (guess === room.secret) {
                         room.finalSpan = room.sharedMax - room.sharedMin;
                         room.status = "finished";
+                        room.players[activeId].solved = true;
                         room.winningTeam = room.players[activeId].team;
                         room.winnerPlayerId = activeId;
                         room.sharedMin = guess;
@@ -2668,28 +3627,6 @@
                     } catch (e) {}
                 }
 
-                function openPvpRoomCreatedModal(code) {
-                    var invite = window.location.origin + window.location.pathname +
-                        "?room=" + encodeURIComponent(code) + "#pvp";
-                    var codeNode = document.getElementById("pvpCreatedRoomCode");
-                    var linkNode = document.getElementById("pvpCreatedRoomLink");
-                    if (codeNode) codeNode.textContent = code;
-                    if (linkNode) linkNode.textContent = invite;
-                    var modal = document.getElementById("pvpRoomCreatedModal");
-                    if (modal) modal.classList.add("is-open");
-                    window.setTimeout(function () {
-                        var copyButton = document.getElementById("pvpCopyRoomCodeBtn");
-                        if (copyButton) copyButton.focus();
-                    }, 30);
-                }
-
-                function closePvpRoomCreatedModal() {
-                    var modal = document.getElementById("pvpRoomCreatedModal");
-                    if (modal) modal.classList.remove("is-open");
-                    var lobbyButton = document.getElementById("pvpStartBtn");
-                    if (lobbyButton) lobbyButton.focus();
-                }
-
                 function copyPvpText(text, button, defaultLabel, errorId) {
                     function showError() {
                         var errorNode = document.getElementById(errorId || "pvpError");
@@ -2727,13 +3664,6 @@
                     document.body.removeChild(textarea);
                     if (copied) markCopied();
                     else showError();
-                }
-
-                function copyPvpInvite() {
-                    if (!pvpState.roomCode) return;
-                    var invite = window.location.origin + window.location.pathname +
-                        "?room=" + encodeURIComponent(pvpState.roomCode) + "#pvp";
-                    copyPvpText(invite, document.getElementById("pvpCopyInviteBtn"), "COPY INVITE LINK");
                 }
 
                 /* ------------------------------------------------------------------
@@ -3258,7 +4188,7 @@
                    ------------------------------------------------------------------ */
                 var winAnimFrame = null;
 
-                function spawnConfetti() {
+                function spawnConfetti(target) {
                     var colors = ["#38bdf8", "#7c3aed", "#10b981", "#f59e0b", "#ec4899"];
                     var html = "";
                     for (var i = 0; i < 28; i++) {
@@ -3271,7 +4201,7 @@
                             '<span class="confetti-piece" style="left:' + left + '%;background:' + color +
                             ';--dx:' + dx + ';--rot:' + rot + ';animation-delay:' + delay + ';"></span>';
                     }
-                    dom.confettiLayer.innerHTML = html;
+                    (target || dom.confettiLayer).innerHTML = html;
                 }
 
                 function openWinModal(secretNum, guessesTaken, gainedPts, totalPts) {
@@ -3415,66 +4345,74 @@
                     document.getElementById("navSoloBtn").classList.remove("is-active");
                     refreshPvpRoom();
                 });
-                var pvpFormatButtons = document.querySelectorAll(".pvp-format-btn");
-                for (var pf = 0; pf < pvpFormatButtons.length; pf++) {
-                    pvpFormatButtons[pf].addEventListener("click", function () {
-                        pvpState.format = this.getAttribute("data-format") || "1v1";
-                        var caps = pvpCapsForFormat(pvpState.format);
-                        if (pvpState.format !== "custom") {
-                            document.getElementById("pvpAlphaCap").value = String(caps[0]);
-                            document.getElementById("pvpOmegaCap").value = String(caps[1]);
-                        }
-                        document.getElementById("customPvpCaps").classList.toggle("hidden", pvpState.format !== "custom");
-                        document.getElementById("pvpFormatLabel").textContent =
-                            pvpState.format === "custom" ? caps[0] + "v" + caps[1] : pvpState.format;
-                        for (var j = 0; j < pvpFormatButtons.length; j++) {
-                            pvpFormatButtons[j].classList.toggle("is-active", pvpFormatButtons[j] === this);
-                        }
+                document.querySelectorAll(".preset-card").forEach(function (button) {
+                    button.addEventListener("click", function () {
+                        selectPvpPreset(button.getAttribute("data-preset"));
                     });
-                }
-                var pvpTierButtons = document.querySelectorAll(".pvp-tier");
-                for (var pt = 0; pt < pvpTierButtons.length; pt++) {
-                    pvpTierButtons[pt].addEventListener("click", function () {
-                        pvpState.tier = this.getAttribute("data-tier") || "easy";
-                        for (var j = 0; j < pvpTierButtons.length; j++) {
-                            pvpTierButtons[j].classList.toggle("is-active", pvpTierButtons[j] === this);
-                        }
+                });
+                document.getElementById("setupAlphaMinusBtn").addEventListener("click", function () { adjustSetupSlots("alpha", -1); });
+                document.getElementById("setupAlphaPlusBtn").addEventListener("click", function () { adjustSetupSlots("alpha", 1); });
+                document.getElementById("setupOmegaMinusBtn").addEventListener("click", function () { adjustSetupSlots("omega", -1); });
+                document.getElementById("setupOmegaPlusBtn").addEventListener("click", function () { adjustSetupSlots("omega", 1); });
+                document.querySelectorAll(".pvp-tier-btn").forEach(function (button) {
+                    button.addEventListener("click", function () {
+                        selectPvpTier(button.getAttribute("data-pvp-tier"));
                     });
-                }
-                document.getElementById("createPvpRoomBtn").addEventListener("click", createPvpRoom);
-                document.getElementById("joinPvpRoomBtn").addEventListener("click", joinPvpRoom);
-                document.getElementById("pvpJoinCode").addEventListener("keydown", function (event) {
+                });
+                document.getElementById("hostAlphaMinusBtn").addEventListener("click", function () { adjustHostTeamCap("alpha", -1); });
+                document.getElementById("hostAlphaPlusBtn").addEventListener("click", function () { adjustHostTeamCap("alpha", 1); });
+                document.getElementById("hostOmegaMinusBtn").addEventListener("click", function () { adjustHostTeamCap("omega", -1); });
+                document.getElementById("hostOmegaPlusBtn").addEventListener("click", function () { adjustHostTeamCap("omega", 1); });
+                document.getElementById("alphaRosterList").addEventListener("click", function (event) {
+                    var button = event.target.closest("[data-pvp-transfer]");
+                    if (button) transferPvpPlayer(button.getAttribute("data-pvp-transfer"));
+                });
+                document.getElementById("omegaRosterList").addEventListener("click", function (event) {
+                    var button = event.target.closest("[data-pvp-transfer]");
+                    if (button) transferPvpPlayer(button.getAttribute("data-pvp-transfer"));
+                });
+                document.getElementById("createRoomBtn").addEventListener("click", createPvpRoom);
+                document.getElementById("joinRoomBtn").addEventListener("click", joinPvpRoom);
+                document.getElementById("joinCodeInput").addEventListener("input", function () {
+                    this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+                });
+                document.getElementById("joinCodeInput").addEventListener("keydown", function (event) {
                     if (event.key === "Enter") {
                         event.preventDefault();
                         joinPvpRoom();
                     }
                 });
-                document.getElementById("pvpStartBtn").addEventListener("click", startPvpMatch);
+                document.getElementById("startPvpMatchBtn").addEventListener("click", startPvpMatch);
                 document.getElementById("pvpGuessBtn").addEventListener("click", submitPvpGuess);
+                document.getElementById("pvpRandomBtn").addEventListener("click", randomPvpGuess);
                 document.getElementById("pvpGuessInput").addEventListener("keydown", function (event) {
                     if (event.key === "Enter") {
                         event.preventDefault();
                         submitPvpGuess();
                     }
                 });
-                document.getElementById("pvpSwitchTeamBtn").addEventListener("click", switchPvpTeam);
-                document.getElementById("pvpLeaveBtn").addEventListener("click", leavePvpRoom);
-                document.getElementById("pvpCopyInviteBtn").addEventListener("click", copyPvpInvite);
-                document.getElementById("pvpCopyRoomCodeBtn").addEventListener("click", function () {
-                    if (pvpState.roomCode) {
-                        copyPvpText(pvpState.roomCode, this, "COPY ROOM CODE", "pvpRoomCreatedError");
+                document.getElementById("switchTeamBtn").addEventListener("click", switchPvpTeam);
+                document.getElementById("leaveRoomBtn").addEventListener("click", leavePvpRoom);
+                document.getElementById("pvpForfeitBtn").addEventListener("click", leavePvpRoom);
+                document.getElementById("copyCodeBtn").addEventListener("click", function () {
+                    if (pvpState.room) copyPvpText(pvpState.room.code, this, "COPY CODE", "lobbyError");
+                });
+                document.getElementById("copyLinkBtn").addEventListener("click", function () {
+                    if (!pvpState.room) return;
+                    var invite = window.location.origin + window.location.pathname +
+                        "?room=" + encodeURIComponent(pvpState.room.code) + "#pvp";
+                    copyPvpText(invite, this, "COPY LINK", "lobbyError");
+                });
+                document.getElementById("pvpRematchBtn").addEventListener("click", function () {
+                    if (pvpState.room && pvpState.room.hostId === currentPvpUserId()) {
+                        startPvpMatch();
+                    } else {
+                        dismissPvpResults();
                     }
                 });
-                document.getElementById("pvpCopyRoomLinkBtn").addEventListener("click", function () {
-                    if (pvpState.roomCode) {
-                        var invite = window.location.origin + window.location.pathname +
-                            "?room=" + encodeURIComponent(pvpState.roomCode) + "#pvp";
-                        copyPvpText(invite, this, "COPY INVITE LINK", "pvpRoomCreatedError");
-                    }
-                });
-                document.getElementById("pvpEnterRoomBtn").addEventListener("click", closePvpRoomCreatedModal);
-                document.getElementById("pvpRoomCreatedModal").addEventListener("click", function (event) {
-                    if (event.target === this) closePvpRoomCreatedModal();
+                document.getElementById("pvpBackToSoloBtn").addEventListener("click", leavePvpRoom);
+                document.getElementById("pvpResultModal").addEventListener("click", function (event) {
+                    if (event.target === this) dismissPvpResults();
                 });
                 if (pvpChannel) {
                     pvpChannel.onmessage = function (event) {
@@ -3483,8 +4421,8 @@
                 }
 
                 document.addEventListener("keydown", function (e) {
-                    if (e.key === "Escape" && document.getElementById("pvpRoomCreatedModal").classList.contains("is-open")) {
-                        closePvpRoomCreatedModal();
+                    if (e.key === "Escape" && document.getElementById("pvpResultModal").classList.contains("is-open")) {
+                        dismissPvpResults();
                     }
                     if (e.key === "Enter" && dom.winModal.classList.contains("is-open")) {
                         e.preventDefault();
@@ -3510,9 +4448,8 @@
                     document.getElementById("pvpView").classList.remove("hidden");
                     document.getElementById("navPvpBtn").classList.add("is-active");
                     document.getElementById("navSoloBtn").classList.remove("is-active");
-                    document.getElementById("pvpJoinCode").value = pvpState.roomCode;
+                    document.getElementById("joinCodeInput").value = pvpState.roomCode;
                     joinPvpRoom();
-                    document.getElementById("pvpCopyInviteBtn").classList.remove("hidden");
                 }
 
                 if (!profile.hasOnboarded) {
